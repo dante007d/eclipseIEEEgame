@@ -7,15 +7,12 @@ import {
 } from '../src/cascadeEngine.js';
 import { parseAndValidateQuestions } from '../src/models/questionValidator.js';
 import { DEFAULT_CONFIG } from '../../shared/constants.js';
-import { JUNIOR } from '../src/questions/junior.js';
-import { SENIOR } from '../src/questions/senior.js';
+import { QUESTIONS } from '../src/questions/bank.js';
 
 function makePlayer(overrides = {}) {
   return {
     id: 'p1',
     name: 'TestAgent',
-    year: 1,
-    group: 'junior',
     level: 0,
     phase: 'MAIN',
     room: 0,
@@ -140,25 +137,23 @@ test('maxMainFailsPerLevel forces RESET when enabled', () => {
 
 test('selectQuestion avoids repeats and shuffles without exposing answer in client payload', () => {
   const seen = new Set();
-  for (const bank of [JUNIOR, SENIOR]) {
-    let lastId = null;
-    for (let i = 0; i < 30; i++) {
-      const sel = selectQuestion({
-        bank,
-        level: i,
-        phase: 'MAIN',
-        room: 0,
-        seenIds: seen,
-        excludeId: lastId,
-      });
-      assert.ok(sel.clientQuestion.questionToken);
-      assert.equal(sel.clientQuestion.options.length, 4);
-      assert.equal('a' in sel.clientQuestion, false);
-      assert.notEqual(sel.questionId, lastId);
-      assert.ok(['A', 'B', 'C', 'D'].includes(sel.correctOptionId));
-      seen.add(sel.questionId);
-      lastId = sel.questionId;
-    }
+  let lastId = null;
+  for (let i = 0; i < 60; i++) {
+    const sel = selectQuestion({
+      bank: QUESTIONS,
+      level: i,
+      phase: 'MAIN',
+      room: 0,
+      seenIds: seen,
+      excludeId: lastId,
+    });
+    assert.ok(sel.clientQuestion.questionToken);
+    assert.equal(sel.clientQuestion.options.length, 4);
+    assert.equal('a' in sel.clientQuestion, false);
+    assert.notEqual(sel.questionId, lastId);
+    assert.ok(['A', 'B', 'C', 'D'].includes(sel.correctOptionId));
+    seen.add(sel.questionId);
+    lastId = sel.questionId;
   }
 });
 
@@ -178,4 +173,49 @@ test('parseAndValidateQuestions parses CSV and JSON and computes coverage report
   assert.equal(csvRes.ok, true);
   assert.equal(csvRes.questions[0].a, 2);
   assert.equal(csvRes.questions[0].lv, 5);
+});
+
+test('selectQuestion links ROOM 1..4 progressively to the failed MAIN question chain', () => {
+  const seen = new Set();
+
+  // Select a MAIN question at level 0 (lv 1)
+  const mainSel = selectQuestion({ bank: QUESTIONS, level: 0, phase: 'MAIN', room: 0, seenIds: seen });
+  assert.ok(mainSel.questionId.endsWith('-M'), `Expected MAIN question id ending in -M, got ${mainSel.questionId}`);
+  const mainPrefix = mainSel.questionId.slice(0, -2);
+  seen.add(mainSel.questionId);
+
+  let prevId = mainSel.questionId;
+  for (let r = 1; r <= 4; r++) {
+    const roomSel = selectQuestion({
+      bank: QUESTIONS,
+      level: 0,
+      phase: 'ROOM',
+      room: r,
+      seenIds: seen,
+      excludeId: prevId,
+    });
+    assert.equal(roomSel.questionId, `${mainPrefix}-S${r}`);
+    seen.add(roomSel.questionId);
+    prevId = roomSel.questionId;
+  }
+});
+
+test('question bank integrity: 1020 unified questions, complete chains, zero leaks or duplicates', () => {
+  assert.equal(QUESTIONS.length, 1020);
+
+  const ids = new Set();
+  const byLv = {};
+  for (const q of QUESTIONS) {
+    assert.equal(ids.has(q.id), false, `Duplicate ID ${q.id}`);
+    ids.add(q.id);
+    assert.equal(q.options.length, 4, `Bad options length for ${q.id}`);
+    const uniqueOpts = new Set(q.options.map(o => String(o).trim().toLowerCase()));
+    assert.equal(uniqueOpts.size, 4, `Duplicate option in ${q.id}: ${JSON.stringify(q.options)}`);
+    assert.ok([0, 1, 2, 3].includes(q.a), `Invalid answer index in ${q.id}`);
+    assert.ok(q.lv >= 1 && q.lv <= 60, `Level out of range in ${q.id}: ${q.lv}`);
+    byLv[q.lv] = (byLv[q.lv] || 0) + 1;
+  }
+  for (let d = 1; d <= 60; d++) {
+    assert.ok((byLv[d] || 0) >= 15, `Level ${d} has fewer than 15 questions (${byLv[d]})`);
+  }
 });

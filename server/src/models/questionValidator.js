@@ -105,6 +105,9 @@ export function parseAndValidateQuestions(rawText) {
       a: ansIdx,
       type: String(item.type || 'TECH'),
       topic: String(item.topic || 'General'),
+      ...(item.q_type ? { q_type: String(item.q_type) } : {}),
+      ...(item.parent_id ? { parent_id: String(item.parent_id) } : {}),
+      ...(item.sub_no != null ? { sub_no: Number(item.sub_no) } : {}),
       explanation: item.explanation ? String(item.explanation) : undefined,
     });
   });

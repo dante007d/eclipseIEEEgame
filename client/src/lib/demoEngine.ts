@@ -11,12 +11,12 @@ import type {
 import { DEFAULT_CONFIG } from '../types/game';
 
 const INITIAL_BOTS: PlayerState[] = [
-  { id: 'bot-1', name: 'Orion', year: 3, group: 'senior', level: 24, phase: 'MAIN', room: 0, resets: 0, bestLevel: 24, solved: 24, fails: 1, hintsUsed: 0, cheats: 0, score: 3420, streak: 6, finished: false, online: true, status: 'active', time: 185 },
-  { id: 'bot-2', name: 'Cipher', year: 2, group: 'senior', level: 19, phase: 'ROOM', room: 4, resets: 1, bestLevel: 21, solved: 20, fails: 5, hintsUsed: 0, cheats: 0, score: 1920, streak: 0, finished: false, online: true, status: 'active', time: 210 },
-  { id: 'bot-3', name: 'Verdant', year: 1, group: 'junior', level: 18, phase: 'ROOM', room: 2, resets: 0, bestLevel: 18, solved: 19, fails: 2, hintsUsed: 0, cheats: 0, score: 2150, streak: 0, finished: false, online: true, status: 'active', time: 164 },
-  { id: 'bot-4', name: 'Nova', year: 4, group: 'senior', level: 14, phase: 'MAIN', room: 0, resets: 2, bestLevel: 22, solved: 31, fails: 11, hintsUsed: 0, cheats: 0, score: 1680, streak: 3, finished: false, online: true, status: 'active', time: 242 },
-  { id: 'bot-5', name: 'Echo', year: 1, group: 'junior', level: 11, phase: 'ROOM', room: 4, resets: 1, bestLevel: 13, solved: 14, fails: 7, hintsUsed: 0, cheats: 0, score: 1140, streak: 0, finished: false, online: true, status: 'active', time: 190 },
-  { id: 'bot-6', name: 'Atlas', year: 2, group: 'senior', level: 8, phase: 'MAIN', room: 0, resets: 0, bestLevel: 8, solved: 8, fails: 0, hintsUsed: 0, cheats: 0, score: 980, streak: 8, finished: false, online: true, status: 'active', time: 92 },
+  { id: 'bot-1', name: 'Orion', level: 24, phase: 'MAIN', room: 0, resets: 0, bestLevel: 24, solved: 24, fails: 1, hintsUsed: 0, cheats: 0, score: 3420, streak: 6, finished: false, online: true, status: 'active', time: 185 },
+  { id: 'bot-2', name: 'Cipher', level: 19, phase: 'ROOM', room: 4, resets: 1, bestLevel: 21, solved: 20, fails: 5, hintsUsed: 0, cheats: 0, score: 1920, streak: 0, finished: false, online: true, status: 'active', time: 210 },
+  { id: 'bot-3', name: 'Verdant', level: 18, phase: 'ROOM', room: 2, resets: 0, bestLevel: 18, solved: 19, fails: 2, hintsUsed: 0, cheats: 0, score: 2150, streak: 0, finished: false, online: true, status: 'active', time: 164 },
+  { id: 'bot-4', name: 'Nova', level: 14, phase: 'MAIN', room: 0, resets: 2, bestLevel: 22, solved: 31, fails: 11, hintsUsed: 0, cheats: 0, score: 1680, streak: 3, finished: false, online: true, status: 'active', time: 242 },
+  { id: 'bot-5', name: 'Echo', level: 11, phase: 'ROOM', room: 4, resets: 1, bestLevel: 13, solved: 14, fails: 7, hintsUsed: 0, cheats: 0, score: 1140, streak: 0, finished: false, online: true, status: 'active', time: 190 },
+  { id: 'bot-6', name: 'Atlas', level: 8, phase: 'MAIN', room: 0, resets: 0, bestLevel: 8, solved: 8, fails: 0, hintsUsed: 0, cheats: 0, score: 980, streak: 8, finished: false, online: true, status: 'active', time: 92 },
 ];
 
 export interface DemoSessionState {
@@ -96,13 +96,11 @@ export function createDemoQuestion(
   };
 }
 
-export function createInitialDemoState(name = 'DemoAscendant', year = 1): DemoSessionState {
+export function createInitialDemoState(name = 'DemoAscendant'): DemoSessionState {
   const config = { ...DEFAULT_CONFIG };
   const player: PlayerState = {
     id: 'demo-player',
     name,
-    year,
-    group: year >= 2 ? 'senior' : 'junior',
     level: 0,
     phase: 'MAIN',
     room: 0,
@@ -239,13 +237,13 @@ export function stepDemoBots(bots: PlayerState[]): { bots: PlayerState[]; pulse:
     } else if (target.level < 59) {
       target.level += 1;
       target.bestLevel = Math.max(target.bestLevel, target.level);
-      feed.push({ t: 'lv' as const, n: target.name, lv: target.level, g: target.group });
+      feed.push({ t: 'lv' as const, n: target.name, lv: target.level });
     }
   } else {
     if (target.phase === 'MAIN') {
       target.phase = 'ROOM';
       target.room = 1;
-      feed.push({ t: 'fall' as const, n: target.name, lv: target.level + 1, room: 1, g: target.group });
+      feed.push({ t: 'fall' as const, n: target.name, lv: target.level + 1, room: 1 });
     } else if (target.room < 4) {
       target.room += 1;
       feed.push({
@@ -253,14 +251,13 @@ export function stepDemoBots(bots: PlayerState[]): { bots: PlayerState[]; pulse:
         n: target.name,
         lv: target.level + 1,
         room: target.room,
-        g: target.group,
       });
     } else {
       target.level = 0;
       target.phase = 'MAIN';
       target.room = 0;
       target.resets += 1;
-      feed.push({ t: 'reset' as const, n: target.name, lv: target.bestLevel, g: target.group });
+      feed.push({ t: 'reset' as const, n: target.name, lv: target.bestLevel });
     }
   }
 

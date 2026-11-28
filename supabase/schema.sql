@@ -38,24 +38,31 @@ ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS leaderboard_dirty boolean NO
 
 CREATE TABLE IF NOT EXISTS public.questions (
   id             text PRIMARY KEY,
-  track          text NOT NULL CHECK (track IN ('junior', 'senior')),
   lv             int NOT NULL CHECK (lv BETWEEN 0 AND 60),
   q              text NOT NULL,
   options        jsonb NOT NULL,
   correct_option int NOT NULL CHECK (correct_option BETWEEN 0 AND 3),
   type           text NOT NULL DEFAULT 'TECH',
   topic          text NOT NULL DEFAULT 'General',
+  q_type         text NULL CHECK (q_type IS NULL OR q_type IN ('main', 'sub')),
+  parent_id      text NULL,
+  sub_no         int NULL CHECK (sub_no IS NULL OR sub_no BETWEEN 1 AND 4),
   explanation    text NULL,
   active         boolean NOT NULL DEFAULT true
 );
+
+ALTER TABLE public.questions ADD COLUMN IF NOT EXISTS q_type text NULL;
+ALTER TABLE public.questions ADD COLUMN IF NOT EXISTS parent_id text NULL;
+ALTER TABLE public.questions ADD COLUMN IF NOT EXISTS sub_no int NULL;
+DROP INDEX IF EXISTS idx_questions_track_lv_active;
+ALTER TABLE public.questions DROP CONSTRAINT IF EXISTS questions_track_check;
+ALTER TABLE public.questions DROP COLUMN IF EXISTS track;
 
 CREATE TABLE IF NOT EXISTS public.players (
   id                        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   match_id                  uuid NOT NULL REFERENCES public.matches(id) ON DELETE CASCADE,
   session_id                text NOT NULL,
   name                      text NOT NULL,
-  year                      int NOT NULL DEFAULT 1 CHECK (year BETWEEN 1 AND 4),
-  grp                       text NOT NULL CHECK (grp IN ('junior', 'senior')),
   level                     int NOT NULL DEFAULT 0,
   phase                     text NOT NULL DEFAULT 'MAIN' CHECK (phase IN ('MAIN', 'ROOM')),
   room                      int NOT NULL DEFAULT 0,
@@ -88,6 +95,11 @@ CREATE TABLE IF NOT EXISTS public.players (
 );
 
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS last_cheat_feed_at timestamptz NULL;
+DROP INDEX IF EXISTS idx_players_match_grp_rank;
+ALTER TABLE public.players DROP CONSTRAINT IF EXISTS players_grp_check;
+ALTER TABLE public.players DROP COLUMN IF EXISTS grp;
+ALTER TABLE public.players DROP CONSTRAINT IF EXISTS players_year_check;
+ALTER TABLE public.players DROP COLUMN IF EXISTS year;
 
 CREATE TABLE IF NOT EXISTS public.attempts (
   id          bigserial PRIMARY KEY,
@@ -105,13 +117,15 @@ CREATE TABLE IF NOT EXISTS public.attempts (
 CREATE TABLE IF NOT EXISTS public.feed_events (
   id         bigserial PRIMARY KEY,
   match_id   uuid NOT NULL REFERENCES public.matches(id) ON DELETE CASCADE,
-  grp        text NOT NULL,
   t          text NOT NULL,
   n          text NOT NULL,
   lv         int NULL,
   room       int NULL,
   created_at timestamptz NOT NULL DEFAULT now()
 );
+
+DROP INDEX IF EXISTS idx_feed_recent;
+ALTER TABLE public.feed_events DROP COLUMN IF EXISTS grp;
 
 CREATE TABLE IF NOT EXISTS public.admin_auth_guard (
   match_id     uuid PRIMARY KEY REFERENCES public.matches(id) ON DELETE CASCADE,
@@ -122,20 +136,20 @@ CREATE TABLE IF NOT EXISTS public.admin_auth_guard (
 
 -- ─── 2. INDEXES FOR 500+ CONCURRENT USERS ────────────────────────────────────
 
-CREATE INDEX IF NOT EXISTS idx_questions_track_lv_active
-  ON public.questions(track, lv) WHERE active = true;
-
 CREATE INDEX IF NOT EXISTS idx_questions_active_lv
   ON public.questions(lv) WHERE active = true;
+
+CREATE INDEX IF NOT EXISTS idx_questions_chain
+  ON public.questions(parent_id, sub_no) WHERE active = true;
+
+CREATE INDEX IF NOT EXISTS idx_questions_type_lv
+  ON public.questions(q_type, lv) WHERE active = true;
 
 CREATE INDEX IF NOT EXISTS idx_players_session_lookup
   ON public.players(match_id, session_id);
 
 CREATE INDEX IF NOT EXISTS idx_players_match_rank
   ON public.players(match_id, (status = 'disqualified'), level DESC, level_update_time ASC, best_level DESC, fails ASC, cheats ASC);
-
-CREATE INDEX IF NOT EXISTS idx_players_match_grp_rank
-  ON public.players(match_id, grp, (status = 'disqualified'), level DESC, level_update_time ASC);
 
 CREATE INDEX IF NOT EXISTS idx_players_room4_danger
   ON public.players(match_id) WHERE room >= 4 AND status = 'active';
@@ -145,9 +159,6 @@ CREATE INDEX IF NOT EXISTS idx_players_online
 
 CREATE INDEX IF NOT EXISTS idx_attempts_player
   ON public.attempts(player_id, created_at DESC);
-
-CREATE INDEX IF NOT EXISTS idx_feed_recent
-  ON public.feed_events(match_id, grp, id DESC);
 
 CREATE INDEX IF NOT EXISTS idx_feed_match_latest
   ON public.feed_events(match_id, id DESC);
@@ -199,8 +210,6 @@ AS $$
   SELECT jsonb_build_object(
     'id', p.id::text,
     'name', p.name,
-    'year', p.year,
-    'group', p.grp,
     'level', p.level,
     'phase', p.phase,
     'room', p.room,
@@ -239,6 +248,7 @@ DECLARE
   v_frac numeric;
   v_timer_sec int;
   v_q public.questions;
+  v_chain_root text;
   v_labels text[] := ARRAY['A', 'B', 'C', 'D'];
   v_perm int[];
   v_opts jsonb := '[]'::jsonb;
@@ -265,31 +275,67 @@ BEGIN
     v_timer_sec := COALESCE((p_config->>'roomTimerSec')::int, 60);
   END IF;
 
-  -- 1. Unseen question matching target or nearest difficulty across unified bank
-  SELECT * INTO v_q
-  FROM public.questions
-  WHERE active = true
-    AND lv >= 1
-    AND id <> COALESCE(v_p.last_question_id, '')
-    AND NOT (id = ANY(v_p.seen_ids))
-  ORDER BY abs(lv - v_target) ASC,
-           CASE WHEN v_p.phase = 'ROOM' AND lv <= v_target THEN 0 ELSE 1 END ASC,
-           random()
-  LIMIT 1;
+  v_q := NULL;
 
-  -- 2. Fallback if pool exhausted
-  IF NOT FOUND THEN
+  -- 0. Chain-linked progressive ROOM recovery: follow failed MAIN/ROOM question into S1..S4
+  IF v_p.phase = 'ROOM' AND v_p.room >= 1 AND v_p.last_question_id IS NOT NULL THEN
+    SELECT COALESCE(parent_id, id) INTO v_chain_root
+    FROM public.questions
+    WHERE id = v_p.last_question_id;
+
+    IF v_chain_root IS NOT NULL THEN
+      SELECT * INTO v_q
+      FROM public.questions
+      WHERE active = true
+        AND parent_id = v_chain_root
+        AND sub_no = v_p.room
+        AND id <> COALESCE(v_p.last_question_id, '')
+      ORDER BY random()
+      LIMIT 1;
+    END IF;
+  END IF;
+
+  -- 1a. In MAIN chamber, prefer primary ('main') unseen questions matching target or nearest level
+  IF v_q.id IS NULL AND v_p.phase = 'MAIN' THEN
     SELECT * INTO v_q
     FROM public.questions
     WHERE active = true
       AND lv >= 1
+      AND COALESCE(q_type, 'main') = 'main'
+      AND id <> COALESCE(v_p.last_question_id, '')
+      AND NOT (id = ANY(v_p.seen_ids))
+    ORDER BY abs(lv - v_target) ASC, random()
+    LIMIT 1;
+  END IF;
+
+  -- 1b. General unseen question matching target or nearest difficulty across unified bank
+  IF v_q.id IS NULL THEN
+    SELECT * INTO v_q
+    FROM public.questions
+    WHERE active = true
+      AND lv >= 1
+      AND id <> COALESCE(v_p.last_question_id, '')
+      AND NOT (id = ANY(v_p.seen_ids))
+    ORDER BY abs(lv - v_target) ASC,
+             CASE WHEN v_p.phase = 'ROOM' AND lv <= v_target THEN 0 ELSE 1 END ASC,
+             random()
+    LIMIT 1;
+  END IF;
+
+  -- 2. Fallback if pool exhausted
+  IF v_q.id IS NULL THEN
+    SELECT * INTO v_q
+    FROM public.questions
+    WHERE active = true
+      AND lv >= 1
+      AND (v_p.phase <> 'MAIN' OR COALESCE(q_type, 'main') = 'main')
       AND id <> COALESCE(v_p.last_question_id, '')
     ORDER BY abs(lv - v_target) ASC, random()
     LIMIT 1;
   END IF;
 
   -- 3. Last resort fallback
-  IF NOT FOUND THEN
+  IF v_q.id IS NULL THEN
     SELECT * INTO v_q FROM public.questions WHERE active = true ORDER BY random() LIMIT 1;
   END IF;
 
@@ -339,11 +385,12 @@ $$;
 
 -- ─── 6. PLAYER RPCs ──────────────────────────────────────────────────────────
 
+DROP FUNCTION IF EXISTS public.eclipse_join_match(text, text, text, int, boolean);
+
 CREATE OR REPLACE FUNCTION public.eclipse_join_match(
   p_match_code text,
   p_session_id text,
   p_name text,
-  p_year int,
   p_reenter boolean DEFAULT false
 )
 RETURNS jsonb
@@ -357,8 +404,6 @@ DECLARE
   v_code text := upper(trim(COALESCE(p_match_code, '')));
   v_clean_session text := trim(COALESCE(p_session_id, ''));
   v_clean_name text;
-  v_clean_year int := LEAST(4, GREATEST(1, COALESCE(p_year, 1)));
-  v_grp text := CASE WHEN v_clean_year >= 2 THEN 'senior' ELSE 'junior' END;
   v_q jsonb;
   v_rank int;
   v_player_count int;
@@ -385,8 +430,8 @@ BEGIN
     IF v_player_count >= 800 THEN
       RETURN jsonb_build_object('ok', false, 'error', 'Match arena has reached capacity (800 players max).');
     END IF;
-    INSERT INTO public.players (match_id, session_id, name, year, grp)
-    VALUES (v_match.id, v_clean_session, v_clean_name, v_clean_year, v_grp)
+    INSERT INTO public.players (match_id, session_id, name)
+    VALUES (v_match.id, v_clean_session, v_clean_name)
     RETURNING * INTO v_player;
   ELSE
     IF p_reenter AND v_player.status <> 'disqualified' THEN
@@ -395,8 +440,6 @@ BEGIN
       END IF;
       UPDATE public.players
       SET name = v_clean_name,
-          year = v_clean_year,
-          grp = v_grp,
           level = 0,
           phase = 'MAIN',
           room = 0,
@@ -423,8 +466,6 @@ BEGIN
     ELSE
       UPDATE public.players
       SET name = v_clean_name,
-          year = v_clean_year,
-          grp = v_grp,
           last_seen_at = CASE WHEN last_seen_at < now() - interval '25 seconds' THEN now() ELSE last_seen_at END
       WHERE id = v_player.id
       RETURNING * INTO v_player;
@@ -679,10 +720,9 @@ BEGIN
   VALUES (v_match.id, v_p.id, COALESCE(v_p.last_question_id, 'UNKNOWN'), CASE WHEN v_prev_room > 0 THEN 'ROOM' ELSE 'MAIN' END, v_prev_room, v_prev_level, v_is_correct, v_transition);
 
   IF v_transition IN ('ADVANCE', 'FINISH', 'ENTER_ROOM', 'NEXT_ROOM', 'RESET') THEN
-    INSERT INTO public.feed_events (match_id, grp, t, n, lv, room)
+    INSERT INTO public.feed_events (match_id, t, n, lv, room)
     VALUES (
       v_match.id,
-      v_p.grp,
       CASE
         WHEN v_transition = 'ADVANCE' THEN 'lv'
         WHEN v_transition = 'FINISH' THEN 'won'
@@ -764,7 +804,7 @@ BEGIN
   WHERE id = v_p.id;
 
   IF v_should_feed THEN
-    INSERT INTO public.feed_events (match_id, grp, t, n) VALUES (v_match_id, v_p.grp, 'cheat', v_p.name);
+    INSERT INTO public.feed_events (match_id, t, n) VALUES (v_match_id, 'cheat', v_p.name);
     DELETE FROM public.feed_events
     WHERE match_id = v_match_id
       AND id < COALESCE((
@@ -796,7 +836,7 @@ BEGIN
   RETURNING * INTO v_p;
 
   IF FOUND THEN
-    INSERT INTO public.feed_events (match_id, grp, t, n) VALUES (v_match_id, v_p.grp, 'dead', v_p.name);
+    INSERT INTO public.feed_events (match_id, t, n) VALUES (v_match_id, 'dead', v_p.name);
     RETURN jsonb_build_object('ok', true, 'player', public.eclipse_serialize_player(v_p));
   END IF;
   RETURN jsonb_build_object('ok', false);
@@ -881,7 +921,7 @@ BEGIN
        LIMIT 25)
     ) sub;
 
-    SELECT COALESCE(jsonb_agg(jsonb_build_object('t', f.t, 'n', f.n, 'lv', f.lv, 'room', f.room, 'g', f.grp)), '[]'::jsonb) INTO v_feed
+    SELECT COALESCE(jsonb_agg(jsonb_build_object('t', f.t, 'n', f.n, 'lv', f.lv, 'room', f.room)), '[]'::jsonb) INTO v_feed
     FROM (
       SELECT * FROM public.feed_events
       WHERE match_id = v_match.id
@@ -922,8 +962,6 @@ BEGIN
     END,
     'total', v_total,
     'online', v_online,
-    'grpTotal', v_total,
-    'grpOnline', v_online,
     'leader', v_leader,
     'rank', v_rank,
     'myStatus', v_p.status,
@@ -1046,8 +1084,6 @@ DECLARE
   v_match public.matches;
   v_auth jsonb;
   v_all jsonb;
-  v_jun jsonb;
-  v_sen jsonb;
 BEGIN
   SELECT * INTO v_match FROM public.matches WHERE code = upper(trim(COALESCE(p_match_code, 'DANTE'))) LIMIT 1;
   IF NOT FOUND THEN SELECT * INTO v_match FROM public.matches ORDER BY created_at DESC LIMIT 1; END IF;
@@ -1062,15 +1098,11 @@ BEGIN
 
   SELECT COALESCE(jsonb_object_agg(lv::text, cnt), '{}'::jsonb) INTO v_all
   FROM (SELECT lv, count(*) AS cnt FROM public.questions WHERE active AND lv >= 1 GROUP BY lv) a;
-  SELECT COALESCE(jsonb_object_agg(lv::text, cnt), '{}'::jsonb) INTO v_jun
-  FROM (SELECT lv, count(*) AS cnt FROM public.questions WHERE track = 'junior' AND active AND lv >= 1 GROUP BY lv) j;
-  SELECT COALESCE(jsonb_object_agg(lv::text, cnt), '{}'::jsonb) INTO v_sen
-  FROM (SELECT lv, count(*) AS cnt FROM public.questions WHERE track = 'senior' AND active AND lv >= 1 GROUP BY lv) s;
 
   RETURN jsonb_build_object(
     'ok', true,
     'standings', public.eclipse_get_standings(v_match.code),
-    'perDifficulty', jsonb_build_object('all', v_all, 'junior', v_jun, 'senior', v_sen)
+    'perDifficulty', v_all
   );
 END;
 $$;
@@ -1090,10 +1122,8 @@ DECLARE
   v_match public.matches;
   v_auth jsonb;
   v_new_code text;
-  v_w_jun jsonb;
-  v_w_sen jsonb;
+  v_winner jsonb;
   v_sec int;
-  v_target_grp text;
   v_q jsonb;
 BEGIN
   SELECT * INTO v_match FROM public.matches WHERE code = upper(trim(COALESCE(p_match_code, 'DANTE'))) LIMIT 1;
@@ -1154,8 +1184,7 @@ BEGIN
           paused_remaining_ms = NULL
       WHERE match_id = v_match.id AND status = 'active' AND NOT active_answered AND active_question IS NOT NULL;
     ELSIF p_payload->>'status' = 'ended' THEN
-      SELECT public.eclipse_serialize_player(p) INTO v_w_jun FROM public.players p WHERE match_id = v_match.id AND status <> 'disqualified' ORDER BY level DESC, level_update_time ASC, best_level DESC, fails ASC LIMIT 1;
-      v_w_sen := v_w_jun;
+      SELECT public.eclipse_serialize_player(p) INTO v_winner FROM public.players p WHERE match_id = v_match.id AND status <> 'disqualified' ORDER BY level DESC, level_update_time ASC, best_level DESC, fails ASC LIMIT 1;
       UPDATE public.matches
       SET status = 'ended',
           global_ends_at = NULL,
@@ -1164,7 +1193,7 @@ BEGIN
           leaderboard_dirty = true,
           last_game_over = jsonb_build_object(
             'at', floor(extract(epoch FROM now()) * 1000),
-            'winners', jsonb_build_object('junior', v_w_jun, 'senior', v_w_sen),
+            'winner', v_winner,
             'message', 'THE ECLIPSE CYCLE HAS CONCLUDED.'
           )
       WHERE id = v_match.id;
@@ -1198,35 +1227,16 @@ BEGIN
     UPDATE public.matches SET code = v_new_code, leaderboard_dirty = true WHERE id = v_match.id;
 
   ELSIF p_action = 'upload_questions' THEN
-    v_target_grp := COALESCE(p_payload->>'targetGroup', 'all');
-    IF v_target_grp IN ('all', 'both') THEN
-      DELETE FROM public.questions WHERE track IN ('junior', 'senior');
-      FOR v_q IN SELECT * FROM jsonb_array_elements(p_payload->'questions') LOOP
-        INSERT INTO public.questions (id, track, lv, q, options, correct_option, type, topic, explanation)
-        VALUES (
-          (v_q->>'id'), 'junior', (v_q->>'lv')::int, v_q->>'q', v_q->'options', (v_q->>'a')::int,
-          COALESCE(v_q->>'type', 'TECH'), COALESCE(v_q->>'topic', 'General'), v_q->>'explanation'
-        ) ON CONFLICT (id) DO UPDATE SET lv = EXCLUDED.lv, q = EXCLUDED.q, options = EXCLUDED.options, correct_option = EXCLUDED.correct_option;
-      END LOOP;
-    ELSIF v_target_grp = 'junior' THEN
-      DELETE FROM public.questions WHERE track = 'junior';
-      FOR v_q IN SELECT * FROM jsonb_array_elements(p_payload->'questions') LOOP
-        INSERT INTO public.questions (id, track, lv, q, options, correct_option, type, topic, explanation)
-        VALUES (
-          (v_q->>'id') || '-J', 'junior', (v_q->>'lv')::int, v_q->>'q', v_q->'options', (v_q->>'a')::int,
-          COALESCE(v_q->>'type', 'TECH'), COALESCE(v_q->>'topic', 'General'), v_q->>'explanation'
-        ) ON CONFLICT (id) DO UPDATE SET lv = EXCLUDED.lv, q = EXCLUDED.q, options = EXCLUDED.options, correct_option = EXCLUDED.correct_option;
-      END LOOP;
-    ELSIF v_target_grp = 'senior' THEN
-      DELETE FROM public.questions WHERE track = 'senior';
-      FOR v_q IN SELECT * FROM jsonb_array_elements(p_payload->'questions') LOOP
-        INSERT INTO public.questions (id, track, lv, q, options, correct_option, type, topic, explanation)
-        VALUES (
-          (v_q->>'id') || '-S', 'senior', (v_q->>'lv')::int, v_q->>'q', v_q->'options', (v_q->>'a')::int,
-          COALESCE(v_q->>'type', 'TECH'), COALESCE(v_q->>'topic', 'General'), v_q->>'explanation'
-        ) ON CONFLICT (id) DO UPDATE SET lv = EXCLUDED.lv, q = EXCLUDED.q, options = EXCLUDED.options, correct_option = EXCLUDED.correct_option;
-      END LOOP;
-    END IF;
+    DELETE FROM public.questions;
+    FOR v_q IN SELECT * FROM jsonb_array_elements(p_payload->'questions') LOOP
+      INSERT INTO public.questions (id, lv, q, options, correct_option, type, topic, q_type, parent_id, sub_no, explanation)
+      VALUES (
+        (v_q->>'id'), (v_q->>'lv')::int, v_q->>'q', v_q->'options', (v_q->>'a')::int,
+        COALESCE(v_q->>'type', 'TECH'), COALESCE(v_q->>'topic', 'General'),
+        NULLIF(v_q->>'q_type', ''), NULLIF(v_q->>'parent_id', ''), (NULLIF(v_q->>'sub_no', ''))::int,
+        v_q->>'explanation'
+      ) ON CONFLICT (id) DO UPDATE SET lv = EXCLUDED.lv, q = EXCLUDED.q, options = EXCLUDED.options, correct_option = EXCLUDED.correct_option, q_type = EXCLUDED.q_type, parent_id = EXCLUDED.parent_id, sub_no = EXCLUDED.sub_no;
+    END LOOP;
   END IF;
 
   SELECT * INTO v_match FROM public.matches WHERE id = v_match.id;
@@ -1234,7 +1244,7 @@ BEGIN
 END;
 $$;
 
-GRANT EXECUTE ON FUNCTION public.eclipse_join_match(text, text, text, int, boolean) TO anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.eclipse_join_match(text, text, text, boolean) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.eclipse_ready_next(text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.eclipse_submit_answer(text, text, text, text) TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.eclipse_report_cheat(text, text, text) TO anon, authenticated;

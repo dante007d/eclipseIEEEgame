@@ -5,11 +5,8 @@ import { ENV } from '../config/env.js';
 import { selectQuestion, evaluateCascadeAnswer } from '../cascadeEngine.js';
 import {
   cleanName,
-  cleanYear,
   cleanSession,
-  groupOf,
   generateMatchCode,
-  computeCoverageReport,
 } from '../models/matchStore.js';
 import { parseAndValidateQuestions } from '../models/questionValidator.js';
 
@@ -77,7 +74,7 @@ export function attachGameController(io, matchContext) {
       return null;
     }
 
-    const bank = store.banks.all && store.banks.all.length > 0 ? store.banks.all : store.banks.junior;
+    const bank = store.bank;
     const sel = selectQuestion({
       bank,
       level: player.level,
@@ -143,22 +140,21 @@ export function attachGameController(io, matchContext) {
     // Apply evaluated changes back onto the persistent player object
     Object.assign(player, evalRes.nextPlayer);
 
-    const grp = groupOf(player);
     const { transition, pointsGained } = evalRes;
 
     // Push live ticker events
     if (transition === 'ADVANCE') {
-      pushFeed({ t: 'lv', n: player.name, lv: player.level, g: grp });
+      pushFeed({ t: 'lv', n: player.name, lv: player.level });
     } else if (transition === 'FINISH') {
-      pushFeed({ t: 'won', n: player.name, lv: player.level, g: grp });
+      pushFeed({ t: 'won', n: player.name, lv: player.level });
     } else if (transition === 'ENTER_ROOM' || transition === 'NEXT_ROOM') {
       if (player.room >= store.config.roomsPerLevel) {
-        pushFeed({ t: 'room4', n: player.name, lv: player.level + 1, room: player.room, g: grp });
+        pushFeed({ t: 'room4', n: player.name, lv: player.level + 1, room: player.room });
       } else {
-        pushFeed({ t: 'fall', n: player.name, lv: player.level + 1, room: player.room, g: grp });
+        pushFeed({ t: 'fall', n: player.name, lv: player.level + 1, room: player.room });
       }
     } else if (transition === 'RESET') {
-      pushFeed({ t: 'reset', n: player.name, lv: prevLevel, g: grp });
+      pushFeed({ t: 'reset', n: player.name, lv: prevLevel });
     }
 
     const roast = !isCorrect ? pickUnique(SAVAGES, getRoastTracker(player.id)) : undefined;
@@ -204,16 +200,11 @@ export function attachGameController(io, matchContext) {
     }
 
     const list = ranked();
-    const winners = {};
-    for (const g of ['junior', 'senior']) {
-      const top = list.find(p => groupOf(p) === g && p.status !== 'disqualified');
-      winners[g] = top ? toClientPlayer(top) : null;
-    }
+    const topWinner = list.find(p => p.status !== 'disqualified') || null;
 
     store.lastGameOver = {
       at: Date.now(),
-      winners,
-      winner: winners.junior || winners.senior || null,
+      winner: topWinner ? toClientPlayer(topWinner) : null,
       message: 'THE ECLIPSE CYCLE HAS CONCLUDED.',
       standings: list.map(toClientPlayer),
     };
@@ -230,7 +221,7 @@ export function attachGameController(io, matchContext) {
       matchCode: store.matchCode,
       status: store.status,
       config: store.config,
-      validationReports: store.validationReports,
+      validationReport: store.validationReport,
     });
   };
 
@@ -315,7 +306,6 @@ export function attachGameController(io, matchContext) {
       }
 
       const name = cleanName(data.name);
-      const year = cleanYear(data.year);
 
       let player = store.players.get(sessionId);
       if (!player) {
@@ -328,13 +318,12 @@ export function attachGameController(io, matchContext) {
           ack?.({ ok: false, error: 'Match arena is full.' });
           return;
         }
-        player = newPlayer(sessionId, name, year);
+        player = newPlayer(sessionId, name);
         store.players.set(sessionId, player);
         store.publicToSession.set(player.publicId, sessionId);
         store.totalSoulsConsumed++;
       } else {
         if (data.name) player.name = name;
-        if (data.year) player.year = year;
         if (data.reenter && player.status !== 'disqualified') {
           // Player explicitly re-entering from end screen
           clearPlayerTimer(player);
@@ -371,8 +360,6 @@ export function attachGameController(io, matchContext) {
       player.sentRank = null;
 
       socket.join('players');
-      for (const g of ['junior', 'senior']) socket.leave(`players-${g}`);
-      socket.join(`players-${groupOf(player)}`);
 
       const clientPlayer = toClientPlayer(player);
       socket.emit(SOCKET_EVENTS.JOINED, {
@@ -446,7 +433,7 @@ export function attachGameController(io, matchContext) {
       const now = Date.now();
       if (now - player.lastCheatFeed > 8000) {
         player.lastCheatFeed = now;
-        pushFeed({ t: 'cheat', n: player.name, g: groupOf(player) });
+        pushFeed({ t: 'cheat', n: player.name });
       }
       markDirty();
     });
@@ -457,7 +444,7 @@ export function attachGameController(io, matchContext) {
       clearPlayerTimer(player);
       player.activeQuestion = null;
       player.status = 'dead';
-      pushFeed({ t: 'dead', n: player.name, g: groupOf(player) });
+      pushFeed({ t: 'dead', n: player.name });
       socket.emit(SOCKET_EVENTS.MATCH_STATE, {
         player: toClientPlayer(player),
         config: store.config,
@@ -540,19 +527,8 @@ export function attachGameController(io, matchContext) {
         ack?.({ ok: false, error: parsed.error });
         return;
       }
-      const target = payload.targetGroup || 'all';
-      if (target === 'all' || target === 'both') {
-        store.banks.all = parsed.questions;
-        store.validationReports.all = { ...parsed.report, targetGroup: 'all' };
-      }
-      if (target === 'junior' || target === 'both') {
-        store.banks.junior = parsed.questions;
-        store.validationReports.junior = { ...parsed.report, targetGroup: 'junior' };
-      }
-      if (target === 'senior' || target === 'both') {
-        store.banks.senior = parsed.questions;
-        store.validationReports.senior = { ...parsed.report, targetGroup: 'senior' };
-      }
+      store.bank = parsed.questions;
+      store.validationReport = parsed.report;
       emitAdminSnapshot();
       ack?.({ ok: true, report: parsed.report });
     });
@@ -653,7 +629,7 @@ export function attachGameController(io, matchContext) {
       target.activeQuestion = null;
       target.status = 'disqualified';
       if (target.socketId) io.to(target.socketId).emit(SOCKET_EVENTS.FORCE_DQ);
-      pushFeed({ t: 'dq', n: target.name, g: groupOf(target) });
+      pushFeed({ t: 'dq', n: target.name });
       markDirty();
     });
 

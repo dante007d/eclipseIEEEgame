@@ -3,8 +3,6 @@ import type { PlayerState } from '../types/game';
 const COLUMNS: Array<[string, (p: PlayerState, i: number) => string | number]> = [
   ['Rank', (_p, i) => i + 1],
   ['Name', p => p.name],
-  ['Year', p => p.year ?? ''],
-  ['Group', p => p.group],
   ['Current Level', p => p.level],
   ['Best Level', p => p.bestLevel],
   ['Phase', p => p.phase],

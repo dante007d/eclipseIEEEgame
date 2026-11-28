@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, type FormEvent } from 'react';
-import type { MatchConfig, MatchStatus, PlayerState, ValidationReport, YearGroup } from '../../types/game';
+import type { MatchConfig, MatchStatus, PlayerState, ValidationReport } from '../../types/game';
 import { GAME_NAME, SOCKET_EVENTS } from '../../types/game';
 import { socket, ensureSocketConnected, loadAdminCode, saveAdminCode, clearAdminCode } from '../../lib/socket';
 import { getBackendMode, getSupabaseConfigError, tryGetSupabase } from '../../lib/supabaseClient';
@@ -14,10 +14,7 @@ interface HostPortalProps {
   globalTimeLeft: number | null;
 }
 
-function buildReportFromMap(
-  perDifficulty: Record<number, number>,
-  targetGroup: YearGroup | 'both' | 'all' = 'all'
-): ValidationReport {
+function buildReportFromMap(perDifficulty: Record<number, number>): ValidationReport {
   const difficulties = Object.keys(perDifficulty).map(Number).sort((a, b) => a - b);
   const warnings: string[] = [];
   const errors: string[] = [];
@@ -28,17 +25,7 @@ function buildReportFromMap(
     if (cnt === 0) errors.push(`Difficulty ${d}: no questions`);
     else if (cnt < 4) warnings.push(`Difficulty ${d}: only ${cnt} question(s) (< 4)`);
   }
-  return { loaded, difficulties, perDifficulty, warnings, errors, targetGroup };
-}
-
-function mergeDifficultyMaps(
-  a?: Record<number, number>,
-  b?: Record<number, number>
-): Record<number, number> {
-  const out: Record<number, number> = {};
-  for (const [k, v] of Object.entries(a ?? {})) out[Number(k)] = (out[Number(k)] ?? 0) + Number(v || 0);
-  for (const [k, v] of Object.entries(b ?? {})) out[Number(k)] = (out[Number(k)] ?? 0) + Number(v || 0);
-  return out;
+  return { loaded, difficulties, perDifficulty, warnings, errors };
 }
 
 export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft }: HostPortalProps) {
@@ -55,11 +42,7 @@ export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft
   const [matchCode, setMatchCode] = useState('DANTE');
   const [status, setStatus] = useState<MatchStatus>('pending');
   const [config, setConfig] = useState<MatchConfig | undefined>(undefined);
-  const [validationReports, setValidationReports] = useState<{
-    all?: ValidationReport;
-    junior?: ValidationReport;
-    senior?: ValidationReport;
-  }>({});
+  const [validationReport, setValidationReport] = useState<ValidationReport | undefined>(undefined);
   const [supabaseTimerLeft, setSupabaseTimerLeft] = useState<number | null>(null);
 
   const applyStandingsPayload = useCallback((data: {
@@ -115,12 +98,8 @@ export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft
         setAuthed(true);
         if (data.standings) applyStandingsPayload(data.standings);
         if (data.perDifficulty) {
-          const allMap = data.perDifficulty.all ?? mergeDifficultyMaps(data.perDifficulty.junior, data.perDifficulty.senior);
-          setValidationReports({
-            all: buildReportFromMap(allMap, 'all'),
-            junior: buildReportFromMap(data.perDifficulty.junior || {}, 'junior'),
-            senior: buildReportFromMap(data.perDifficulty.senior || {}, 'senior'),
-          });
+          const allMap = data.perDifficulty.all ?? data.perDifficulty;
+          setValidationReport(buildReportFromMap(allMap || {}));
         }
       } catch (e) {
         setChecking(false);
@@ -183,12 +162,12 @@ export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft
       matchCode: string;
       status: MatchStatus;
       config: MatchConfig;
-      validationReports: { all?: ValidationReport; junior?: ValidationReport; senior?: ValidationReport };
+      validationReport?: ValidationReport;
     }) => {
       setMatchCode(meta.matchCode);
       setStatus(meta.status);
       setConfig(meta.config);
-      setValidationReports(meta.validationReports || {});
+      setValidationReport(meta.validationReport);
     };
 
     socket.on(SOCKET_EVENTS.LEADERBOARD, onLeaderboard);
@@ -410,7 +389,7 @@ export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft
           <HostCreateScreen
             config={config}
             matchCode={matchCode}
-            validationReports={validationReports}
+            validationReport={validationReport}
             onSaveConfig={cfg =>
               mode === 'supabase'
                 ? runHostAction('update_config', cfg as unknown as Record<string, unknown>)
@@ -421,25 +400,21 @@ export default function HostPortal({ onBackHome, onOpenProjector, globalTimeLeft
                 ? runHostAction('regen_code')
                 : socket.emit(SOCKET_EVENTS.HOST_REGEN_CODE)
             }
-            onUploadQuestions={async (rawText, targetGroup: YearGroup | 'both' | 'all', cb) => {
+            onUploadQuestions={async (rawText, cb) => {
               if (mode === 'supabase') {
                 const parsed = parseQuestionsForSupabase(rawText);
                 if (!parsed.ok || !parsed.questions) {
                   cb({ ok: false, error: parsed.error });
                   return;
                 }
-                await runHostAction('upload_questions', { targetGroup, questions: parsed.questions });
+                await runHostAction('upload_questions', { questions: parsed.questions });
                 const perDiff: Record<number, number> = {};
                 parsed.questions.forEach(q => { perDiff[q.lv] = (perDiff[q.lv] ?? 0) + 1; });
-                const report = buildReportFromMap(perDiff, targetGroup);
-                setValidationReports(prev => ({
-                  all: targetGroup === 'all' || targetGroup === 'both' ? report : prev.all,
-                  junior: targetGroup !== 'senior' ? report : prev.junior,
-                  senior: targetGroup !== 'junior' ? report : prev.senior,
-                }));
+                const report = buildReportFromMap(perDiff);
+                setValidationReport(report);
                 cb({ ok: true, report });
               } else {
-                socket.emit(SOCKET_EVENTS.HOST_UPLOAD_QUESTIONS, { rawText, targetGroup }, cb);
+                socket.emit(SOCKET_EVENTS.HOST_UPLOAD_QUESTIONS, { rawText }, cb);
               }
             }}
           />

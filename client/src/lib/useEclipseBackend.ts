@@ -30,7 +30,7 @@ import {
 } from './demoEngine';
 
 export interface GameOverData {
-  winners?: { junior?: PlayerState | null; senior?: PlayerState | null };
+  winner?: PlayerState | null;
   message?: string;
 }
 
@@ -154,8 +154,6 @@ export function useEclipseBackend() {
       globalRemainingMs?: number | null;
       total?: number;
       online?: number;
-      grpTotal?: number;
-      grpOnline?: number;
       leader?: { n: string; lv: number } | null;
       rank?: number | null;
       myStatus?: PlayerState['status'];
@@ -216,8 +214,8 @@ export function useEclipseBackend() {
         });
       }
       setPulse({
-        total: data.grpTotal ?? data.total ?? 0,
-        online: data.grpOnline ?? data.online ?? 0,
+        total: data.total ?? 0,
+        online: data.online ?? 0,
         leader: data.leader ?? null,
         feed: data.feed || [],
       });
@@ -244,7 +242,6 @@ export function useEclipseBackend() {
             p_match_code: saved.matchCode,
             p_session_id: getSessionId(),
             p_name: saved.name,
-            p_year: 1,
             p_reenter: false,
           });
           if (!cancelled && !error && data?.ok) {
@@ -381,7 +378,6 @@ export function useEclipseBackend() {
           {
             sessionId: getSessionId(),
             name: saved.name,
-            year: 1,
             matchCode: saved.matchCode,
           },
           (res: { ok: boolean }) => {
@@ -489,7 +485,7 @@ export function useEclipseBackend() {
   const startDemo = useCallback((name = 'Orion') => {
     soundFX.unlockOnInteraction();
     soundFX.playMatchJoined();
-    const initial = createInitialDemoState(name.trim() || 'Orion', 1);
+    const initial = createInitialDemoState(name.trim() || 'Orion');
     demoRef.current = initial;
     setIsDemo(true);
     setConnected(true);
@@ -507,7 +503,7 @@ export function useEclipseBackend() {
       total: all.length,
       online: all.length,
       leader: { n: all[0].name, lv: all[0].level },
-      feed: [{ t: 'lv', n: 'Orion', lv: 24, g: 'senior' }],
+      feed: [{ t: 'lv', n: 'Orion', lv: 24 }],
     });
     updateRankWithFlash(all.findIndex(p => p.id === initial.player.id) + 1);
   }, [updateRankWithFlash]);
@@ -616,7 +612,6 @@ export function useEclipseBackend() {
           p_match_code: code,
           p_session_id: sessionId,
           p_name: trimmedName,
-          p_year: 1,
           p_reenter: false,
         });
         setJoinLoading(false);
@@ -624,7 +619,7 @@ export function useEclipseBackend() {
           setJoinError(error?.message || data?.error || 'Invalid code or match unavailable.');
           return 'error';
         }
-        savePlayerMeta({ name: trimmedName, year: 1, matchCode: data.matchCode || code });
+        savePlayerMeta({ name: trimmedName, matchCode: data.matchCode || code });
         setPlayer(data.player);
         setQuestion(data.matchStatus === 'pending' ? null : (data.question ?? null));
         if (data.config) setConfig(data.config);
@@ -646,7 +641,7 @@ export function useEclipseBackend() {
     return new Promise((resolve) => {
       socket.timeout(6000).emit(
         SOCKET_EVENTS.JOIN,
-        { sessionId, matchCode: code, name: trimmedName, year: 1 },
+        { sessionId, matchCode: code, name: trimmedName },
         (err: Error | null, res: { ok: boolean; error?: string }) => {
           setJoinLoading(false);
           if (err) {
@@ -659,7 +654,7 @@ export function useEclipseBackend() {
             resolve('error');
             return;
           }
-          savePlayerMeta({ name: trimmedName, year: 1, matchCode: code });
+          savePlayerMeta({ name: trimmedName, matchCode: code });
           setGameOverData(null);
           setLastResult(null);
           soundFX.playMatchJoined();
@@ -839,7 +834,6 @@ export function useEclipseBackend() {
           p_match_code: saved.matchCode,
           p_session_id: getSessionId(),
           p_name: saved.name,
-          p_year: 1,
           p_reenter: true,
         });
         if (data?.ok) {
@@ -859,7 +853,6 @@ export function useEclipseBackend() {
     socket.emit(SOCKET_EVENTS.JOIN, {
       sessionId: getSessionId(),
       name: saved.name,
-      year: 1,
       matchCode: saved.matchCode,
       reenter: true,
     });

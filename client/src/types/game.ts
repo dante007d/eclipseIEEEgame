@@ -8,7 +8,6 @@ export type {
   ReturnMode,
   MatchStatus,
   PlayerStatus,
-  YearGroup,
   Transition,
   PlayerState,
   QuestionOption,

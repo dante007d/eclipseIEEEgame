@@ -1,22 +1,22 @@
 import { useState, useEffect, type ChangeEvent } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import type { MatchConfig, ValidationReport, YearGroup } from '../../types/game';
+import type { MatchConfig, ValidationReport } from '../../types/game';
 import { DEFAULT_CONFIG, GAME_NAME } from '../../types/game';
 import CoverageHeatmap from './CoverageHeatmap';
 
 interface HostCreateScreenProps {
   config?: MatchConfig;
   matchCode?: string;
-  validationReports?: { all?: ValidationReport; junior?: ValidationReport; senior?: ValidationReport };
+  validationReport?: ValidationReport;
   onSaveConfig?: (cfg: MatchConfig) => void;
-  onUploadQuestions?: (rawText: string, targetGroup: YearGroup | 'both' | 'all', cb: (res: { ok: boolean; error?: string; report?: ValidationReport }) => void) => void;
+  onUploadQuestions?: (rawText: string, cb: (res: { ok: boolean; error?: string; report?: ValidationReport }) => void) => void;
   onRegenerateCode?: () => void;
 }
 
 export default function HostCreateScreen({
   config: propConfig,
   matchCode = 'DANTE',
-  validationReports,
+  validationReport,
   onSaveConfig,
   onUploadQuestions,
   onRegenerateCode,
@@ -33,8 +33,7 @@ export default function HostCreateScreen({
     if (propConfig) setConfig(propConfig);
   }, [propConfig]);
 
-  const activeReport: ValidationReport | undefined =
-    validationReports?.all ?? validationReports?.junior ?? validationReports?.senior;
+  const activeReport: ValidationReport | undefined = validationReport;
 
   const handleFileUpload = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -45,7 +44,7 @@ export default function HostCreateScreen({
     reader.onload = (ev) => {
       const text = String(ev.target?.result ?? '');
       if (onUploadQuestions) {
-        onUploadQuestions(text, 'all', (res) => {
+        onUploadQuestions(text, (res) => {
           if (!res.ok) {
             setUploadError(res.error || 'Upload validation failed.');
           } else {
@@ -286,7 +285,7 @@ export default function HostCreateScreen({
                   Replace Unified Question Bank via JSON or CSV
                 </p>
                 <p className="font-mono text-[11px] text-gray-400 mb-4">
-                  Default 229-question Ouroboros bank is active across levels 1–60.
+                  Default 1,020-question unified bank (204 progressive Main + Recovery chains) is active across Levels 1–60.
                 </p>
                 <label className="inline-block py-2.5 px-5 rounded-xl font-cinzel text-xs font-bold tracking-wider text-white uppercase bg-red-700 hover:bg-red-600 transition-colors cursor-pointer">
                   Upload JSON / CSV

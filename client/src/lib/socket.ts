@@ -52,7 +52,6 @@ export function getSessionId(): string {
 
 export interface SavedPlayerMeta {
   name: string;
-  year: number;
   matchCode: string;
 }
 

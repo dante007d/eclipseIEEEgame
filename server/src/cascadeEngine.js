@@ -52,34 +52,55 @@ export function selectQuestion({
   const playable = bank.filter(q => q && Array.isArray(q.options) && q.options.length >= 2 && q.lv >= 1);
   const fullPool = playable.length > 0 ? playable : bank;
 
-  let candidates = fullPool.filter(q => !seenIds.has(q.id) && q.id !== excludeId);
-  if (candidates.length === 0) {
-    // Pool exhausted: allow previously seen questions, still avoiding immediate repeat
-    candidates = fullPool.filter(q => q.id !== excludeId);
+  // Chain-linked progressive ROOM recovery: if player failed a chain question, serve the next sub-question (S1..S4) of that same chain.
+  let chosen = null;
+  if (phase === 'ROOM' && room >= 1 && excludeId) {
+    const prevQ = fullPool.find(q => q.id === excludeId) || bank.find(q => q && q.id === excludeId);
+    const chainRoot = prevQ ? (prevQ.parent_id || prevQ.id) : null;
+    if (chainRoot) {
+      const chainMatch = fullPool.find(
+        q => q.parent_id === chainRoot && q.sub_no === room && q.id !== excludeId
+      );
+      if (chainMatch) chosen = chainMatch;
+    }
+  }
+
+  if (!chosen) {
+    let candidates = fullPool.filter(q => !seenIds.has(q.id) && q.id !== excludeId);
     if (candidates.length === 0) {
-      candidates = fullPool;
+      // Pool exhausted: allow previously seen questions, still avoiding immediate repeat
+      candidates = fullPool.filter(q => q.id !== excludeId);
+      if (candidates.length === 0) {
+        candidates = fullPool;
+      }
     }
-  }
 
-  // Exact match first, else nearest available difficulty
-  let exact = candidates.filter(q => q.lv === target);
-  if (exact.length === 0) {
-    let bestDist = Infinity;
-    for (const q of candidates) {
-      const dist = Math.abs(q.lv - target);
-      if (dist < bestDist) bestDist = dist;
+    // In MAIN chamber, prefer primary ('main') questions over sub-questions when available
+    if (phase === 'MAIN') {
+      const mainOnly = candidates.filter(q => q.q_type !== 'sub');
+      if (mainOnly.length > 0) candidates = mainOnly;
     }
-    const nearest = candidates.filter(q => Math.abs(q.lv - target) === bestDist);
-    // In rooms, prefer lower difficulty if equidistant
-    if (phase === 'ROOM') {
-      const lowerOrEq = nearest.filter(q => q.lv <= target);
-      exact = lowerOrEq.length > 0 ? lowerOrEq : nearest;
-    } else {
-      exact = nearest;
-    }
-  }
 
-  const chosen = exact[Math.floor(rng() * exact.length)];
+    // Exact match first, else nearest available difficulty
+    let exact = candidates.filter(q => q.lv === target);
+    if (exact.length === 0) {
+      let bestDist = Infinity;
+      for (const q of candidates) {
+        const dist = Math.abs(q.lv - target);
+        if (dist < bestDist) bestDist = dist;
+      }
+      const nearest = candidates.filter(q => Math.abs(q.lv - target) === bestDist);
+      // In rooms, prefer lower difficulty if equidistant
+      if (phase === 'ROOM') {
+        const lowerOrEq = nearest.filter(q => q.lv <= target);
+        exact = lowerOrEq.length > 0 ? lowerOrEq : nearest;
+      } else {
+        exact = nearest;
+      }
+    }
+
+    chosen = exact[Math.floor(rng() * exact.length)];
+  }
   const labels = ['A', 'B', 'C', 'D'];
   const indexedOptions = chosen.options.slice(0, 4).map((text, idx) => ({
     text,

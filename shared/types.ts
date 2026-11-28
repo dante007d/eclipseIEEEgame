@@ -6,7 +6,6 @@ export type Phase = 'MAIN' | 'ROOM';
 export type ReturnMode = 'same_question' | 'next_level';
 export type MatchStatus = 'pending' | 'live' | 'paused' | 'ended';
 export type PlayerStatus = 'active' | 'won' | 'dead' | 'disqualified';
-export type YearGroup = 'junior' | 'senior';
 
 export type Transition =
   | 'ADVANCE'
@@ -19,8 +18,6 @@ export type Transition =
 export interface PlayerState {
   id: string;
   name: string;
-  year: number | null;
-  group: YearGroup;
   /** 0 = start, 60 = finished. The MAIN question asked is for level + 1. */
   level: number;
   phase: Phase;
@@ -90,7 +87,6 @@ export interface FeedItem {
   n: string;
   lv?: number;
   room?: number;
-  g?: YearGroup;
 }
 
 export interface LeaderboardSnapshot {
@@ -115,5 +111,4 @@ export interface ValidationReport {
   perDifficulty: Record<number, number>;
   warnings: string[];
   errors: string[];
-  targetGroup?: YearGroup | 'both' | 'all';
 }

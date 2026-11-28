@@ -6,6 +6,9 @@ export interface NormalizedQuestionRow {
   a: number;
   type: string;
   topic: string;
+  q_type?: string;
+  parent_id?: string | null;
+  sub_no?: number | null;
   explanation?: string;
 }
 
@@ -101,6 +104,9 @@ export function parseQuestionsForSupabase(rawText: string): {
       a: ansIdx,
       type: String(item.type || 'TECH'),
       topic: String(item.topic || 'General'),
+      ...(item.q_type ? { q_type: String(item.q_type) } : {}),
+      ...(item.parent_id ? { parent_id: String(item.parent_id) } : {}),
+      ...(item.sub_no != null ? { sub_no: Number(item.sub_no) } : {}),
       explanation: item.explanation ? String(item.explanation) : undefined,
     });
   });

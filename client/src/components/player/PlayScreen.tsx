@@ -54,7 +54,7 @@ interface PlayScreenProps {
   globalTimeLeft: number | null;
   lastResult: (AnswerResult & { selectedOptionId?: string }) | null;
   gameOverData: {
-    winners?: { junior?: PlayerState | null; senior?: PlayerState | null };
+    winner?: PlayerState | null;
     message?: string;
   } | null;
   isDemo?: boolean;
@@ -659,7 +659,7 @@ export default function PlayScreen({
 
   if (isEndState) {
     const isDQ = player.status === 'disqualified';
-    const topWinner = gameOverData?.winners?.junior || gameOverData?.winners?.senior || null;
+    const topWinner = gameOverData?.winner ?? null;
     const iAmWinner = !isDQ && (player.finished || player.status === 'won' || (topWinner && topWinner.id === player.id));
 
     return (
@@ -891,7 +891,7 @@ export default function PlayScreen({
                 <span>DIFF {question.difficulty}</span>
               </div>
 
-              <p className="relative z-10 font-body text-base sm:text-lg leading-relaxed text-[#f8efe4]">
+              <p className="relative z-10 font-body text-base sm:text-lg leading-relaxed text-[#f8efe4] whitespace-pre-wrap">
                 {question.text}
               </p>
 

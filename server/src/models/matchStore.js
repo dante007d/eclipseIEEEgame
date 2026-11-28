@@ -1,10 +1,9 @@
 import crypto from 'node:crypto';
 import { DEFAULT_CONFIG } from '../../../shared/constants.js';
 import { ENV } from '../config/env.js';
-import { JUNIOR } from '../questions/junior.js';
-import { SENIOR } from '../questions/senior.js';
+import { QUESTIONS } from '../questions/bank.js';
 
-export function computeCoverageReport(bank, targetGroup = 'both') {
+export function computeCoverageReport(bank) {
   const perDifficulty = {};
   for (const q of bank) {
     if (!q || q.lv < 1) continue;
@@ -25,7 +24,6 @@ export function computeCoverageReport(bank, targetGroup = 'both') {
     perDifficulty,
     warnings,
     errors,
-    targetGroup,
   };
 }
 
@@ -37,15 +35,8 @@ export const generateMatchCode = () =>
 export const cleanName = (name) =>
   String(name ?? '').replace(/[\u0000-\u001f\u007f]/g, '').trim().slice(0, 24) || 'UNKNOWN';
 
-export const cleanYear = (y) => {
-  const n = Number(y);
-  return Number.isInteger(n) && n >= 1 && n <= 4 ? n : 1;
-};
-
 export const cleanSession = (id) =>
   typeof id === 'string' && /^[A-Za-z0-9_-]{8,64}$/.test(id) ? id : null;
-
-export const groupOf = (p) => (p.year >= 2 ? 'senior' : 'junior');
 
 export const rankTime = (p) =>
   Math.max(0, (p.finished && p.finishTime ? p.finishTime : p.levelUpdateTime) - p.startTime);
@@ -69,25 +60,14 @@ export const byRank = (a, b) =>
   (a.cheats - b.cheats);
 
 export function createMatchStore() {
-  const unifiedBank = [
-    ...JUNIOR.filter(q => q && q.lv >= 1),
-    ...SENIOR.filter(q => q && q.lv >= 1),
-  ];
+  const unifiedBank = QUESTIONS.filter(q => q && q.lv >= 1);
 
   const store = {
     matchCode: ENV.DEFAULT_MATCH_CODE,
     status: 'pending', // 'pending' | 'live' | 'paused' | 'ended'
     config: { ...DEFAULT_CONFIG },
-    banks: {
-      all: unifiedBank,
-      junior: [...JUNIOR],
-      senior: [...SENIOR],
-    },
-    validationReports: {
-      all: computeCoverageReport(unifiedBank, 'all'),
-      junior: computeCoverageReport(JUNIOR, 'junior'),
-      senior: computeCoverageReport(SENIOR, 'senior'),
-    },
+    bank: unifiedBank,
+    validationReport: computeCoverageReport(unifiedBank),
     players: new Map(),
     publicToSession: new Map(),
     totalSoulsConsumed: 0,
@@ -116,8 +96,6 @@ export function createMatchStore() {
   const toLeanPlayer = (p) => ({
     id: p.publicId,
     name: p.name,
-    year: 1,
-    group: 'junior',
     level: p.level,
     phase: p.phase,
     room: p.room,
@@ -138,8 +116,6 @@ export function createMatchStore() {
   const toClientPlayer = (p) => ({
     id: p.publicId,
     name: p.name,
-    year: p.year,
-    group: groupOf(p),
     level: p.level,
     phase: p.phase,
     room: p.room,
@@ -158,7 +134,7 @@ export function createMatchStore() {
     time: rankTime(p) / 1000,
   });
 
-  const newPlayer = (sessionId, name, year) => {
+  const newPlayer = (sessionId, name) => {
     const now = Date.now();
     let publicId;
     do {
@@ -169,7 +145,6 @@ export function createMatchStore() {
       sessionId,
       publicId,
       name,
-      year,
       level: 0,
       phase: 'MAIN',
       room: 0,
