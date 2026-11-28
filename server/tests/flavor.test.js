@@ -1,11 +1,24 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { SAVAGES, pickUnique, claimUnique } from '../../shared/flavor.js';
+import {
+  SAVAGES,
+  TIMER_INSULTS,
+  CHEAT_ROASTS,
+  pickUnique,
+  claimUnique,
+} from '../../shared/flavor.js';
 
 test('SAVAGES contains distinct entries with zero duplicates', () => {
   const unique = new Set(SAVAGES);
-  assert.ok(SAVAGES.length >= 50, `Expected >= 50 roasts, got ${SAVAGES.length}`);
+  assert.ok(SAVAGES.length >= 60, `Expected >= 60 roasts, got ${SAVAGES.length}`);
   assert.equal(unique.size, SAVAGES.length, 'SAVAGES pool should contain no duplicate strings');
+  for (const line of SAVAGES) {
+    assert.ok(typeof line === 'string' && line.trim().length >= 20, `Roast too short: ${line}`);
+  }
+  assert.equal(new Set(TIMER_INSULTS).size, TIMER_INSULTS.length);
+  for (const [kind, pool] of Object.entries(CHEAT_ROASTS)) {
+    assert.equal(new Set(pool).size, pool.length, `Duplicate cheat roast in ${kind}`);
+  }
 });
 
 test('pickUnique exhausts every item before repeating and never repeats back-to-back', () => {
