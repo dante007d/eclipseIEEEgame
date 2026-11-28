@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { SOCKET_EVENTS } from '../../../shared/constants.js';
+import { SOCKET_EVENTS, WRONG_PENALTY_MS } from '../../../shared/constants.js';
 import { SAVAGES, pickUnique } from '../../../shared/flavor.js';
 import { ENV } from '../config/env.js';
 import { selectQuestion, evaluateCascadeAnswer } from '../cascadeEngine.js';
@@ -47,6 +47,48 @@ export function attachGameController(io, matchContext) {
       clearTimeout(player.questionTimer);
       player.questionTimer = null;
     }
+    if (player.lockTimer) {
+      clearTimeout(player.lockTimer);
+      player.lockTimer = null;
+    }
+  };
+
+  /**
+   * Release a staged next question to the player with a fresh full clock.
+   */
+  const releasePendingQuestion = (player) => {
+    if (!player || !player.activeQuestion || player.activeQuestion.answered) return;
+    if (player.lockTimer) {
+      clearTimeout(player.lockTimer);
+      player.lockTimer = null;
+    }
+    player.lockedUntil = 0;
+    if (!player.activeQuestion.transitionPending) return;
+    player.activeQuestion.transitionPending = false;
+    const timerSec = player.phase === 'MAIN' ? store.config.mainTimerSec : store.config.roomTimerSec;
+    player.activeQuestion.clientQuestion.deadlineAt = Date.now() + timerSec * 1000;
+    if (store.status === 'live') armQuestionTimeout(player);
+    if (player.socketId) {
+      io.to(player.socketId).emit(SOCKET_EVENTS.QUESTION_SHOW, player.activeQuestion.clientQuestion);
+    }
+  };
+
+  /**
+   * Enforce wrong-answer cooldown lock server-side so rapid guessing / early socket
+   * triggers cannot reveal or submit the next question before the 6s message ends.
+   */
+  const scheduleDeferredQuestion = (player, lockMs = WRONG_PENALTY_MS) => {
+    if (player.lockTimer) {
+      clearTimeout(player.lockTimer);
+      player.lockTimer = null;
+    }
+    const safeWait = Math.max(0, lockMs);
+    player.lockedUntil = Date.now() + safeWait;
+    player.lockTimer = setTimeout(() => {
+      player.lockTimer = null;
+      if (store.status !== 'live' || player.status !== 'active') return;
+      releasePendingQuestion(player);
+    }, safeWait + 350);
   };
 
   const armQuestionTimeout = (player) => {
@@ -67,7 +109,7 @@ export function attachGameController(io, matchContext) {
     }, waitMs);
   };
 
-  const issueQuestion = (player, transitionDelayMs = 0) => {
+  const issueQuestion = (player, transitionDelayMs = 0, { deferEmit = false } = {}) => {
     clearPlayerTimer(player);
     if (player.status !== 'active' || player.finished) {
       player.activeQuestion = null;
@@ -106,11 +148,11 @@ export function attachGameController(io, matchContext) {
         1000,
         (player.phase === 'MAIN' ? store.config.mainTimerSec : store.config.roomTimerSec) * 1000
       );
-    } else {
+    } else if (!deferEmit) {
       armQuestionTimeout(player);
     }
 
-    if (player.socketId) {
+    if (!deferEmit && player.socketId) {
       io.to(player.socketId).emit(SOCKET_EVENTS.QUESTION_SHOW, sel.clientQuestion);
     }
     return sel.clientQuestion;
@@ -181,9 +223,16 @@ export function attachGameController(io, matchContext) {
     }
 
     if (player.status === 'active' && !player.finished) {
-      // Allow transition / 5-second ragebait reveal before active question clock begins
-      issueQuestion(player, isCorrect ? 2200 : 5500);
+      if (isCorrect) {
+        player.lockedUntil = 0;
+        issueQuestion(player, 2200);
+      } else {
+        // Hold next question until the 6-second wrong-answer penalty window completes
+        issueQuestion(player, WRONG_PENALTY_MS + 500, { deferEmit: true });
+        scheduleDeferredQuestion(player, WRONG_PENALTY_MS);
+      }
     } else {
+      player.lockedUntil = 0;
       player.activeQuestion = null;
     }
 
@@ -345,6 +394,7 @@ export function attachGameController(io, matchContext) {
           player.seenIds.clear();
           player.lastQuestionId = null;
           player.activeQuestion = null;
+          player.lockedUntil = 0;
         }
       }
 
@@ -383,13 +433,17 @@ export function attachGameController(io, matchContext) {
       } else if (store.status === 'ended' && store.lastGameOver) {
         socket.emit(SOCKET_EVENTS.MATCH_ENDED, store.lastGameOver);
       } else if (player.status === 'active' && !player.finished) {
-        // Restore active unanswered question when live/paused; while pending wait for Master's command
+        // Restore active unanswered question when live/paused; enforce wrong-answer lock on reconnect
         if (player.activeQuestion && !player.activeQuestion.answered && store.status !== 'pending') {
-          const remaining = player.activeQuestion.clientQuestion.deadlineAt - Date.now();
-          if (remaining > 500 || store.status === 'paused') {
-            socket.emit(SOCKET_EVENTS.QUESTION_SHOW, player.activeQuestion.clientQuestion);
-          } else if (store.status === 'live') {
-            handleAnswerEvaluation(player, null, true);
+          if (player.lockedUntil && Date.now() < player.lockedUntil - 200 && store.status === 'live') {
+            scheduleDeferredQuestion(player, player.lockedUntil - Date.now());
+          } else {
+            const remaining = player.activeQuestion.clientQuestion.deadlineAt - Date.now();
+            if (remaining > 500 || store.status === 'paused') {
+              socket.emit(SOCKET_EVENTS.QUESTION_SHOW, player.activeQuestion.clientQuestion);
+            } else if (store.status === 'live') {
+              handleAnswerEvaluation(player, null, true);
+            }
           }
         } else if (store.status === 'live') {
           issueQuestion(player, 0);
@@ -404,11 +458,8 @@ export function attachGameController(io, matchContext) {
       const player = currentPlayer();
       if (!player || !player.activeQuestion || player.activeQuestion.answered) return;
       if (!player.activeQuestion.transitionPending) return;
-      player.activeQuestion.transitionPending = false;
-      const timerSec = player.phase === 'MAIN' ? store.config.mainTimerSec : store.config.roomTimerSec;
-      player.activeQuestion.clientQuestion.deadlineAt = Date.now() + timerSec * 1000;
-      if (store.status === 'live') armQuestionTimeout(player);
-      socket.emit(SOCKET_EVENTS.QUESTION_SHOW, player.activeQuestion.clientQuestion);
+      if (player.lockedUntil && Date.now() < player.lockedUntil - 200) return;
+      releasePendingQuestion(player);
     });
 
     on(SOCKET_EVENTS.ANSWER_SUBMIT, (payload) => {
@@ -417,6 +468,7 @@ export function attachGameController(io, matchContext) {
       if (!player.activeQuestion || player.activeQuestion.answered) return;
       if (payload.questionToken !== player.activeQuestion.token) return;
       if (store.status !== 'live' || player.status !== 'active') return;
+      if (player.lockedUntil && Date.now() < player.lockedUntil - 200) return;
 
       const isLate =
         payload.optionId === '__TIMEOUT__' ||
@@ -570,6 +622,8 @@ export function attachGameController(io, matchContext) {
               p.levelUpdateTime = now;
             }
             if (p.activeQuestion && !p.activeQuestion.answered) {
+              p.lockedUntil = 0;
+              p.activeQuestion.transitionPending = false;
               const rem = p.pausedRemainingMs ?? (p.phase === 'MAIN' ? store.config.mainTimerSec : store.config.roomTimerSec) * 1000;
               p.activeQuestion.clientQuestion.deadlineAt = now + rem;
               p.pausedRemainingMs = null;

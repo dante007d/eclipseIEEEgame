@@ -1,3 +1,4 @@
+import { EventEmitter } from 'node:events';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -6,7 +7,10 @@ import {
   evaluateCascadeAnswer,
 } from '../src/cascadeEngine.js';
 import { parseAndValidateQuestions } from '../src/models/questionValidator.js';
-import { DEFAULT_CONFIG } from '../../shared/constants.js';
+import { createMatchStore } from '../src/models/matchStore.js';
+import { attachGameController } from '../src/controllers/gameController.js';
+import { DEFAULT_CONFIG, SOCKET_EVENTS, WRONG_PENALTY_MS, WRONG_PENALTY_SEC } from '../../shared/constants.js';
+import { ENV } from '../src/config/env.js';
 import { QUESTIONS } from '../src/questions/bank.js';
 
 function makePlayer(overrides = {}) {
@@ -217,5 +221,141 @@ test('question bank integrity: 1020 unified questions, complete chains, zero lea
   }
   for (let d = 1; d <= 60; d++) {
     assert.ok((byLv[d] || 0) >= 15, `Level ${d} has fewer than 15 questions (${byLv[d]})`);
+  }
+});
+
+test('confusing options & zero telltale giveaways across all 1020 questions', () => {
+  assert.equal(WRONG_PENALTY_SEC, 6);
+  assert.equal(WRONG_PENALTY_MS, 6000);
+
+  for (const q of QUESTIONS) {
+    const corr = q.options[q.a].trim();
+    const wrongs = q.options.filter((_, i) => i !== q.a).map(s => s.trim());
+    assert.equal(
+      /\([^)]*(follows|contradiction|virtually zero|which is|so 1M|or -?\d|or 20%|or 75\/11|or to\)|squares:|the starter)/i.test(corr) &&
+        wrongs.filter(w => /\(/.test(w)).length === 0,
+      false,
+      `Parenthetical giveaway in ${q.id}: "${corr}"`
+    );
+    const maxWrong = Math.max(...wrongs.map(w => w.length));
+    assert.ok(
+      !(corr.length > maxWrong * 1.45 && corr.length > 26),
+      `Excessive correct-option length bias in ${q.id}: corr=${corr.length}, maxWrong=${maxWrong}`
+    );
+  }
+});
+
+test('controller enforces 6-second wrong-answer cooldown and blocks premature READY_NEXT / ANSWER_SUBMIT', () => {
+  const matchCtx = createMatchStore();
+  const socketsById = new Map();
+  let connectionHandler = null;
+
+  const mockIo = {
+    sockets: {
+      adapter: { rooms: new Map() },
+      sockets: socketsById,
+    },
+    on(event, fn) {
+      if (event === 'connection') connectionHandler = fn;
+    },
+    to(target) {
+      return {
+        emit(ev, data) {
+          const s = socketsById.get(target);
+          if (s) s.received.push({ ev, data });
+        },
+      };
+    },
+    emit() {},
+  };
+
+  const makeSocket = (id) => {
+    const handlers = new EventEmitter();
+    const sock = {
+      id,
+      data: {},
+      received: [],
+      on: (ev, fn) => handlers.on(ev, fn),
+      use: () => {},
+      join: () => {},
+      leave: () => {},
+      emit: (ev, data) => sock.received.push({ ev, data }),
+      trigger: (ev, ...args) => handlers.emit(ev, ...args),
+    };
+    socketsById.set(id, sock);
+    connectionHandler(sock);
+    return sock;
+  };
+
+  const stopLoops = attachGameController(mockIo, matchCtx);
+  try {
+    const host = makeSocket('host-1');
+    const playerSock = makeSocket('player-1');
+
+    let adminAuthRes = null;
+    host.trigger(SOCKET_EVENTS.ADMIN_AUTH, ENV.ADMIN_CODE, (res) => { adminAuthRes = res; });
+    assert.equal(adminAuthRes?.ok, true);
+
+    let joinRes = null;
+    playerSock.trigger(
+      SOCKET_EVENTS.JOIN,
+      { sessionId: 'brute_guard_sess_1', matchCode: matchCtx.store.matchCode, name: 'BruteTester' },
+      (res) => { joinRes = res; }
+    );
+    assert.equal(joinRes?.ok, true);
+
+    host.trigger(SOCKET_EVENTS.HOST_SET_STATUS, 'live');
+    const firstQMsg = playerSock.received.findLast(m => m.ev === SOCKET_EVENTS.QUESTION_SHOW);
+    assert.ok(firstQMsg?.data?.questionToken, 'Expected initial question after host starts match');
+
+    const player = matchCtx.store.players.get('brute_guard_sess_1');
+    const wrongOpt = firstQMsg.data.options.find(o => o.id !== player.activeQuestion.correctOptionId);
+    assert.ok(wrongOpt, 'Expected at least one wrong option');
+
+    playerSock.received.length = 0;
+    playerSock.trigger(SOCKET_EVENTS.ANSWER_SUBMIT, {
+      questionToken: firstQMsg.data.questionToken,
+      optionId: wrongOpt.id,
+    });
+
+    const ansRes = playerSock.received.find(m => m.ev === SOCKET_EVENTS.ANSWER_RESULT);
+    assert.equal(ansRes?.data?.correct, false);
+    assert.equal(
+      playerSock.received.some(m => m.ev === SOCKET_EVENTS.QUESTION_SHOW),
+      false,
+      'Next question must not be emitted immediately after wrong answer'
+    );
+    assert.ok(player.lockedUntil >= Date.now() + WRONG_PENALTY_MS - 1000, 'Expected ~6s server lockout');
+
+    // Attacker tries to skip 6s penalty with early READY_NEXT + ANSWER_SUBMIT
+    playerSock.received.length = 0;
+    playerSock.trigger(SOCKET_EVENTS.READY_NEXT);
+    assert.equal(
+      playerSock.received.some(m => m.ev === SOCKET_EVENTS.QUESTION_SHOW),
+      false,
+      'Premature READY_NEXT must be ignored during 6s wrong-answer lockout'
+    );
+
+    const stagedToken = player.activeQuestion.token;
+    const wrongStaged = player.activeQuestion.clientQuestion.options.find(
+      o => o.id !== player.activeQuestion.correctOptionId
+    );
+    playerSock.trigger(SOCKET_EVENTS.ANSWER_SUBMIT, {
+      questionToken: stagedToken,
+      optionId: wrongStaged.id,
+    });
+    assert.equal(player.fails, 1, 'Premature answer submit must not count during lockout');
+    assert.equal(player.room, 1);
+
+    // Once the 6s cooldown expires, READY_NEXT releases the staged question cleanly
+    player.lockedUntil = Date.now() - 300;
+    playerSock.trigger(SOCKET_EVENTS.READY_NEXT);
+    const unlockedQ = playerSock.received.find(m => m.ev === SOCKET_EVENTS.QUESTION_SHOW);
+    assert.equal(unlockedQ?.data?.questionToken, stagedToken);
+    assert.equal(unlockedQ?.data?.room, 1);
+
+    host.trigger(SOCKET_EVENTS.HOST_RESET_ALL);
+  } finally {
+    stopLoops();
   }
 });

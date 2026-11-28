@@ -170,6 +170,8 @@ export function createMatchStore() {
       lastQuestionId: null,
       activeQuestion: null,
       questionTimer: null,
+      lockTimer: null,
+      lockedUntil: 0,
       pausedRemainingMs: null,
     };
   };
@@ -178,6 +180,7 @@ export function createMatchStore() {
     for (const [sid, p] of store.players) {
       if (!p.online && p.solved === 0 && p.fails === 0) {
         if (p.questionTimer) clearTimeout(p.questionTimer);
+        if (p.lockTimer) clearTimeout(p.lockTimer);
         store.players.delete(sid);
         store.publicToSession.delete(p.publicId);
       }

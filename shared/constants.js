@@ -6,6 +6,8 @@ export const GAME_NAME = 'PROJECT ECLIPSE';
 export const GAME_SUBTITLE = 'THE ASCENSION QUIZ';
 export const TOTAL_LEVELS = 60;
 export const ROOMS_PER_LEVEL = 4;
+export const WRONG_PENALTY_SEC = 6;
+export const WRONG_PENALTY_MS = WRONG_PENALTY_SEC * 1000;
 
 export const DEFAULT_CONFIG = {
   totalLevels: 60,

@@ -90,10 +90,12 @@ CREATE TABLE IF NOT EXISTS public.players (
   active_answered           boolean NOT NULL DEFAULT false,
   active_transition_pending boolean NOT NULL DEFAULT false,
   paused_remaining_ms       int NULL,
+  wrong_lock_until          timestamptz NULL,
   last_cheat_feed_at        timestamptz NULL,
   UNIQUE (match_id, session_id)
 );
 
+ALTER TABLE public.players ADD COLUMN IF NOT EXISTS wrong_lock_until timestamptz NULL;
 ALTER TABLE public.players ADD COLUMN IF NOT EXISTS last_cheat_feed_at timestamptz NULL;
 DROP INDEX IF EXISTS idx_players_match_grp_rank;
 ALTER TABLE public.players DROP CONSTRAINT IF EXISTS players_grp_check;
@@ -460,7 +462,8 @@ BEGIN
           last_question_id = NULL,
           active_token = NULL,
           active_question = NULL,
-          active_answered = false
+          active_answered = false,
+          wrong_lock_until = NULL
       WHERE id = v_player.id
       RETURNING * INTO v_player;
     ELSE
@@ -473,7 +476,9 @@ BEGIN
   END IF;
 
   IF v_player.status = 'active' AND NOT v_player.finished AND v_match.status = 'live' THEN
-    IF v_player.active_question IS NOT NULL AND NOT v_player.active_answered AND v_player.active_deadline_at > now() + interval '500 milliseconds' THEN
+    IF v_player.wrong_lock_until IS NOT NULL AND v_player.wrong_lock_until > now() + interval '250 milliseconds' THEN
+      v_q := NULL;
+    ELSIF v_player.active_question IS NOT NULL AND NOT v_player.active_answered AND v_player.active_deadline_at > now() + interval '500 milliseconds' THEN
       v_q := v_player.active_question;
     ELSE
       v_q := public.eclipse_issue_question(v_player.id, v_match.config, 0);
@@ -534,6 +539,11 @@ BEGIN
     RETURN jsonb_build_object('ok', true, 'question', NULL);
   END IF;
 
+  -- Block early question reveal during the 6-second wrong-answer penalty window
+  IF v_player.wrong_lock_until IS NOT NULL AND v_player.wrong_lock_until > now() + interval '250 milliseconds' THEN
+    RETURN jsonb_build_object('ok', true, 'question', NULL, 'locked', true);
+  END IF;
+
   -- When Master starts the match from pending -> live, issue Question 1 on demand
   IF v_match.status = 'live' AND v_player.active_question IS NULL THEN
     v_q := public.eclipse_issue_question(v_player.id, v_match.config, 0);
@@ -541,6 +551,9 @@ BEGIN
   END IF;
 
   IF v_player.active_question IS NULL OR v_player.active_answered OR NOT v_player.active_transition_pending THEN
+    IF v_player.wrong_lock_until IS NOT NULL THEN
+      UPDATE public.players SET wrong_lock_until = NULL WHERE id = v_player.id;
+    END IF;
     RETURN jsonb_build_object('ok', true, 'question', v_player.active_question);
   END IF;
 
@@ -555,6 +568,7 @@ BEGIN
   SET active_deadline_at = v_deadline,
       active_question = v_q,
       active_transition_pending = false,
+      wrong_lock_until = NULL,
       last_seen_at = now()
   WHERE id = v_player.id;
 
@@ -601,6 +615,10 @@ BEGIN
 
   IF NOT FOUND OR v_p.status <> 'active' OR v_p.active_answered OR v_p.active_token <> p_question_token THEN
     RETURN jsonb_build_object('ok', false, 'error', 'Question token expired or already answered');
+  END IF;
+
+  IF v_p.wrong_lock_until IS NOT NULL AND v_p.wrong_lock_until > now() + interval '250 milliseconds' THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'Wrong answer cooldown active.');
   END IF;
 
   v_prev_level := v_p.level;
@@ -713,6 +731,7 @@ BEGIN
       level_update_time = v_p.level_update_time,
       status = v_p.status,
       active_answered = true,
+      wrong_lock_until = CASE WHEN v_is_correct THEN NULL ELSE now() + interval '6 seconds' END,
       last_seen_at = now()
   WHERE id = v_p.id;
 
@@ -737,7 +756,7 @@ BEGIN
   END IF;
 
   IF v_p.status = 'active' AND NOT v_p.finished THEN
-    v_next_q := public.eclipse_issue_question(v_p.id, v_match.config, CASE WHEN v_is_correct THEN 2200 ELSE 5500 END);
+    v_next_q := public.eclipse_issue_question(v_p.id, v_match.config, CASE WHEN v_is_correct THEN 2200 ELSE 6500 END);
   END IF;
 
   SELECT count(*) + 1 INTO v_rank
@@ -761,7 +780,7 @@ BEGIN
       'newLevel', v_p.level
     ),
     'player', public.eclipse_serialize_player(v_p),
-    'nextQuestion', v_next_q,
+    'nextQuestion', CASE WHEN v_is_correct THEN v_next_q ELSE NULL END,
     'rank', v_rank
   );
 END;
@@ -1181,7 +1200,9 @@ BEGIN
       UPDATE public.players
       SET active_deadline_at = now() + ((COALESCE(paused_remaining_ms, 60000) || ' milliseconds')::interval),
           active_question = CASE WHEN active_question IS NOT NULL THEN jsonb_set(active_question, '{deadlineAt}', to_jsonb(floor(extract(epoch FROM (now() + ((COALESCE(paused_remaining_ms, 60000) || ' milliseconds')::interval))) * 1000))) ELSE NULL END,
-          paused_remaining_ms = NULL
+          paused_remaining_ms = NULL,
+          active_transition_pending = false,
+          wrong_lock_until = NULL
       WHERE match_id = v_match.id AND status = 'active' AND NOT active_answered AND active_question IS NOT NULL;
     ELSIF p_payload->>'status' = 'ended' THEN
       SELECT public.eclipse_serialize_player(p) INTO v_winner FROM public.players p WHERE match_id = v_match.id AND status <> 'disqualified' ORDER BY level DESC, level_update_time ASC, best_level DESC, fails ASC LIMIT 1;

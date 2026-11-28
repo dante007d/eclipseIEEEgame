@@ -9,7 +9,7 @@ import type {
   MatchPulse,
   FeedItem,
 } from '../types/game';
-import { DEFAULT_CONFIG, SOCKET_EVENTS } from '../types/game';
+import { DEFAULT_CONFIG, SOCKET_EVENTS, WRONG_PENALTY_MS } from '../types/game';
 import {
   socket,
   ensureSocketConnected,
@@ -717,7 +717,7 @@ export function useEclipseBackend() {
         setPlayer(nextState.player);
         setQuestion(nextState.question);
         setDemoHintAnswer(nextState.correctOptionId);
-      }, result.correct ? 600 : 4900);
+      }, result.correct ? 600 : WRONG_PENALTY_MS - 100);
       return;
     }
 
@@ -743,9 +743,13 @@ export function useEclipseBackend() {
               pendingAdvanceTimerRef.current = window.setTimeout(() => {
                 pendingAdvanceTimerRef.current = null;
                 if (data.player) setPlayer(data.player);
-                if (data.nextQuestion) setQuestion(data.nextQuestion);
+                if (data.nextQuestion) {
+                  setQuestion(data.nextQuestion);
+                } else if (!data.result?.correct) {
+                  setQuestion(null);
+                }
                 if (data.rank != null) updateRankWithFlash(data.rank);
-              }, data.result?.correct ? 600 : 4900);
+              }, data.result?.correct ? 600 : WRONG_PENALTY_MS - 100);
               return;
             }
             if (!error && data && !data.ok) {

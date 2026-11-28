@@ -1,14 +1,16 @@
 import { useState, useEffect, useRef, useCallback, type ClipboardEvent } from 'react';
 import { AnimatePresence } from 'framer-motion';
 import { getThemeForLevel } from '../../theme/levelThemes';
-import type {
-  PlayerState,
-  Question,
-  AnswerResult,
-  Transition,
-  MatchConfig,
-  MatchStatus,
-  MatchPulse,
+import {
+  WRONG_PENALTY_MS,
+  WRONG_PENALTY_SEC,
+  type PlayerState,
+  type Question,
+  type AnswerResult,
+  type Transition,
+  type MatchConfig,
+  type MatchStatus,
+  type MatchPulse,
 } from '../../types/game';
 import {
   SAVAGES,
@@ -70,6 +72,7 @@ interface PlayScreenProps {
 
 const AWAY_MS = 1500;
 const INSULT_MS = 5000;
+const WRONG_MSG_MS = WRONG_PENALTY_MS;
 const AI_EXT_REGEX = /chatgpt|openai|claude|perplexity|sider|monica|harpa|copilot|blackbox|brainly|chegg|quizlet|merlin|maxai|liner/i;
 const ROAST_STORAGE_KEY = 'eclipse_seen_roasts_v1';
 
@@ -170,7 +173,7 @@ export default function PlayScreen({
     inlineMsg?: string;
   } | null>(null);
 
-  // Full 5-second-only Ouroboros Fail / Ragebait Overlay
+  // Full 6-second-only Ouroboros Fail / Ragebait Overlay
   const [failOverlay, setFailOverlay] = useState<{
     roast: string;
     isTimeout: boolean;
@@ -397,7 +400,7 @@ export default function PlayScreen({
       return () => clearTimeout(t);
     }
 
-    // Wrong answer or timeout -> exact 5-second non-repeating brutal ragebait failure display
+    // Wrong answer or timeout -> exact 6-second non-repeating brutal ragebait failure display
     if (insultTimerRef.current) {
       clearTimeout(insultTimerRef.current);
       insultTimerRef.current = null;
@@ -421,13 +424,13 @@ export default function PlayScreen({
       roast: savage,
       isTimeout: timedOut,
       sublabel: consequence,
-      secsRemaining: 5,
-      expiresAt: Date.now() + INSULT_MS,
+      secsRemaining: WRONG_PENALTY_SEC,
+      expiresAt: Date.now() + WRONG_MSG_MS,
       transition,
     });
   }, [lastResult]);
 
-  // Self-contained wall-clock 5s enforcement so failure banner is strictly 5 seconds only
+  // Self-contained wall-clock 6s enforcement so failure banner is strictly 6 seconds only
   useEffect(() => {
     if (!failOverlay) return;
     const expiresAt = failOverlay.expiresAt;
@@ -442,7 +445,7 @@ export default function PlayScreen({
         if (transition === 'RESET') soundFX.playReset();
         onReadyNextRef.current();
       } else {
-        const secs = Math.min(5, Math.ceil(remainingMs / 1000));
+        const secs = Math.min(WRONG_PENALTY_SEC, Math.ceil(remainingMs / 1000));
         setFailOverlay(prev => (prev && prev.secsRemaining !== secs ? { ...prev, secsRemaining: secs } : prev));
       }
     }, 100);
@@ -998,7 +1001,7 @@ export default function PlayScreen({
                   onClick={() => onSubmit(question.questionToken, '__TIMEOUT__')}
                   className="px-2.5 py-1 bg-[#030204] border border-red-800 text-red-300"
                 >
-                  FORCE MISS (5s ROAST)
+                  FORCE MISS (6s ROAST)
                 </button>
               </div>
             )}
@@ -1029,7 +1032,7 @@ export default function PlayScreen({
         </div>
       </div>
 
-      {/* 5-SECOND OUROBOROS RAGEBAIT FAIL OVERLAY */}
+      {/* 6-SECOND OUROBOROS RAGEBAIT FAIL OVERLAY */}
       {failOverlay && (
         <div className="fixed inset-0 z-[85] flex items-center justify-center p-6 bg-black/92">
           <div className="relative z-10 w-full max-w-xl gothic-panel-crimson p-7 sm:p-9 text-center animate-wrong-shake">

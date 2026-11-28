@@ -26,8 +26,8 @@ export const QUESTIONS = [
   "options": [
    "128",
    "-128",
-   "0",
-   "-1"
+   "-127",
+   "0"
   ],
   "a": 1,
   "type": "C",
@@ -93,9 +93,9 @@ export const QUESTIONS = [
   "q": "Evaluate: 48 ÷ 6 × 2 + [18 − {12 ÷ (4 − 2) + 3}] × 2",
   "options": [
    "34",
-   "22",
-   "30",
-   "18"
+   "24",
+   "44",
+   "28"
   ],
   "a": 0,
   "type": "MATH",
@@ -126,10 +126,10 @@ export const QUESTIONS = [
   "lv": 1,
   "q": "What is the value of 48 ÷ 6 × 2?",
   "options": [
-   "4",
    "8",
+   "12",
    "16",
-   "12"
+   "24"
   ],
   "a": 2,
   "type": "MATH",
@@ -178,9 +178,9 @@ export const QUESTIONS = [
   "q": "Choose the correct articles: \"He is ___ honest heir to ___ European estate, though he studies at ___ university in the US.\"",
   "options": [
    "an, a, a",
-   "a, an, an",
+   "a, a, an",
    "an, an, a",
-   "a, a, a"
+   "a, an, an"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -211,10 +211,10 @@ export const QUESTIONS = [
   "lv": 1,
   "q": "Why do we use \"an\" before the word \"honest\"?",
   "options": [
-   "It has 6 letters",
-   "It is an adjective",
+   "It ends with an unstressed sound",
+   "It serves as an attributive word",
    "It begins with a vowel sound",
-   "It starts with H"
+   "It contains two syllables total"
   ],
   "a": 2,
   "type": "ENGLISH",
@@ -348,9 +348,9 @@ export const QUESTIONS = [
   "q": "The HCF of two numbers is 16 and their LCM is 480. If both numbers are greater than 50, what is the sum of the two numbers?",
   "options": [
    "176",
+   "166",
    "192",
-   "208",
-   "160"
+   "208"
   ],
   "a": 0,
   "type": "MATH",
@@ -364,9 +364,9 @@ export const QUESTIONS = [
   "lv": 2,
   "q": "If two numbers are 16a and 16b where a and b are coprime, what is a × b?",
   "options": [
-   "480",
+   "15",
    "30",
-   "16",
+   "45",
    "60"
   ],
   "a": 1,
@@ -483,9 +483,9 @@ export const QUESTIONS = [
   "lv": 2,
   "q": "How much work does A complete in the first 3 days?",
   "options": [
-   "24 units",
+   "16 units",
    "9 units",
-   "6 units",
+   "14 units",
    "12 units"
   ],
   "a": 3,
@@ -501,9 +501,9 @@ export const QUESTIONS = [
   "q": "What is the LCM of 18, 24, and 36?",
   "options": [
    "72",
-   "36",
-   "108",
-   "144"
+   "54",
+   "82",
+   "108"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -518,9 +518,9 @@ export const QUESTIONS = [
   "q": "Fill in the blanks: \"The committee abstained ___ voting, as the proposal was incompatible ___ their core principles and fraught ___ risk.\"",
   "options": [
    "from, with, with",
-   "of, to, in",
    "from, to, of",
-   "in, with, by"
+   "of, with, in",
+   "of, to, with"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -653,9 +653,9 @@ export const QUESTIONS = [
   "lv": 3,
   "q": "If \"All X are Y\" and \"No Y is Z\", what is the definite relation between X and Z?",
   "options": [
+   "All X are Z",
    "Some X are Z",
-   "All Z are X",
-   "Some Z are not X only",
+   "No X is Y",
    "No X is Z"
   ],
   "a": 3,
@@ -755,10 +755,10 @@ export const QUESTIONS = [
   "lv": 3,
   "q": "What does the single = operator do inside an if condition in C?",
   "options": [
-   "Assigns a value",
-   "Compares equality",
-   "Checks inequality",
-   "Causes a syntax error"
+   "Assigns a value and yields it",
+   "Tests equality before branching",
+   "Tests inequality of operands",
+   "Performs bitwise comparison"
   ],
   "a": 0,
   "type": "C",
@@ -892,7 +892,7 @@ export const QUESTIONS = [
   "q": "After 30 minutes of burning from one end, how much burning time remains in Rope 2?",
   "options": [
    "15 minutes",
-   "60 minutes",
+   "20 minutes",
    "30 minutes",
    "45 minutes"
   ],
@@ -910,7 +910,7 @@ export const QUESTIONS = [
   "options": [
    "10 minutes",
    "20 minutes",
-   "5 minutes",
+   "25 minutes",
    "15 minutes"
   ],
   "a": 3,
@@ -925,10 +925,10 @@ export const QUESTIONS = [
   "lv": 4,
   "q": "Why can you not just cut a non-uniform rope in half to get 30 minutes?",
   "options": [
-   "Thickness and burn rate vary along its length",
-   "Scissors cannot cut ropes",
-   "Both halves burn in 60 minutes",
-   "It shrinks when cut"
+   "Burn rate varies unevenly along its length",
+   "Lit halves together lose heat too quickly",
+   "Both halves still burn for 60 minutes each",
+   "Ignition only stabilizes near the rope ends"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -943,9 +943,9 @@ export const QUESTIONS = [
   "q": "Incomes of A and B are in the ratio 5 : 4, and their expenditures are in the ratio 3 : 2. If each saves ₹4,000 at the end of the month, what is A’s monthly income?",
   "options": [
    "₹10,000",
-   "₹8,000",
-   "₹12,000",
-   "₹15,000"
+   "₹9,000",
+   "₹11,000",
+   "₹12,000"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -976,10 +976,10 @@ export const QUESTIONS = [
   "lv": 4,
   "q": "If 2 parts of savings equal ₹4,000, what is the value of 1 part?",
   "options": [
-   "₹1,000",
-   "₹4,000",
+   "₹1,500",
+   "₹2,500",
    "₹2,000",
-   "₹8,000"
+   "₹4,000"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -1011,9 +1011,9 @@ export const QUESTIONS = [
   "q": "If 1 part = ₹2,000, what is 5 parts?",
   "options": [
    "₹10,000",
-   "₹7,000",
-   "₹2,500",
-   "₹20,000"
+   "₹9,000",
+   "₹11,000",
+   "₹12,000"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -1028,9 +1028,9 @@ export const QUESTIONS = [
   "q": "Find the value of: ∛(13824) + √(5476) − ∛(17576)",
   "options": [
    "72",
-   "68",
-   "76",
-   "64"
+   "62",
+   "82",
+   "68"
   ],
   "a": 0,
   "type": "MATH",
@@ -1062,9 +1062,9 @@ export const QUESTIONS = [
   "q": "What is the square root of 5476 (hint: 70² = 4900, 80² = 6400)?",
   "options": [
    "76",
-   "72",
+   "64",
    "74",
-   "78"
+   "84"
   ],
   "a": 2,
   "type": "MATH",
@@ -1283,9 +1283,9 @@ export const QUESTIONS = [
   "q": "What is the output?\r\nint i = 1, sum = 0;\r\nwhile (i <= 10) { if (i % 3 == 0) { i += 2; continue; } sum += i; i++; }\r\nprintf(\"%d\", sum);",
   "options": [
    "16",
-   "31",
-   "37",
-   "28"
+   "14",
+   "26",
+   "18"
   ],
   "a": 0,
   "type": "C",
@@ -1333,9 +1333,9 @@ export const QUESTIONS = [
   "lv": 5,
   "q": "What does the continue statement do inside a while loop?",
   "options": [
-   "Terminates the loop",
-   "Exits the program",
-   "Resets i to 0",
+   "Breaks out of the enclosing loop",
+   "Exits the current function cleanly",
+   "Restarts from the top statement",
    "Jumps to the next iteration check"
   ],
   "a": 3,
@@ -1369,8 +1369,8 @@ export const QUESTIONS = [
   "options": [
    "70 kg",
    "82 kg",
-   "68 kg",
-   "66 kg"
+   "80 kg",
+   "60 kg"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -1401,10 +1401,10 @@ export const QUESTIONS = [
   "lv": 5,
   "q": "What is the total weight of the 15 athletes after the replacement (15 × 63.6)?",
   "options": [
-   "930 kg",
-   "960 kg",
+   "934 kg",
+   "964 kg",
    "954 kg",
-   "945 kg"
+   "944 kg"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -1436,9 +1436,9 @@ export const QUESTIONS = [
   "q": "What is 1024 − 954?",
   "options": [
    "70",
-   "68",
-   "72",
-   "64"
+   "60",
+   "80",
+   "72"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -1623,9 +1623,9 @@ export const QUESTIONS = [
   "q": "Select the correct words: \"The new tax policy will ___ small businesses, though its full ___ won’t be clear until they ___ the final draft.\"",
   "options": [
    "affect, effect, amend",
-   "effect, affect, emend",
-   "affect, effect, emend",
-   "effect, effect, amend"
+   "effect, affect, amend",
+   "affect, affect, emend",
+   "effect, effect, emend"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -1726,8 +1726,8 @@ export const QUESTIONS = [
   "options": [
    "125",
    "127",
-   "123",
-   "129"
+   "137",
+   "117"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -1776,9 +1776,9 @@ export const QUESTIONS = [
   "q": "What is 216 + 2?",
   "options": [
    "218",
-   "214",
-   "220",
-   "212"
+   "208",
+   "228",
+   "214"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -1826,10 +1826,10 @@ export const QUESTIONS = [
   "lv": 7,
   "q": "Does a break statement inside the inner loop exit the outer loop as well?",
   "options": [
-   "Yes, both loops",
-   "Only if i == 4",
+   "Yes, it exits all enclosing loops",
+   "Yes, whenever the outer guard fails",
    "No, only the innermost loop",
-   "It exits main()"
+   "No, it skips one outer iteration"
   ],
   "a": 2,
   "type": "C",
@@ -1946,9 +1946,9 @@ export const QUESTIONS = [
   "q": "If Cost Price is ₹20,000 and Selling Price is ₹19,800, what is the loss?",
   "options": [
    "₹200",
-   "₹100",
-   "₹20",
-   "₹1,800"
+   "₹180",
+   "₹220",
+   "₹198"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -1963,9 +1963,9 @@ export const QUESTIONS = [
   "q": "If p, q, and r are three distinct prime numbers such that p + q + r = 74 and p < q < r, what is the maximum possible value of r?",
   "options": [
    "67",
-   "71",
-   "61",
-   "59"
+   "57",
+   "69",
+   "71"
   ],
   "a": 0,
   "type": "MATH",
@@ -2013,10 +2013,10 @@ export const QUESTIONS = [
   "lv": 8,
   "q": "Why does q = 3 not work when p = 2 and p + q + r = 74?",
   "options": [
-   "3 is not prime",
-   "r would be even",
-   "r would be negative",
-   "r = 69, which is divisible by 3"
+   "q = 3 fails primality check",
+   "r becomes an even integer",
+   "p and q exceed half of 74",
+   "r = 69 is divisible by 3"
   ],
   "a": 3,
   "type": "MATH",
@@ -2116,9 +2116,9 @@ export const QUESTIONS = [
   "q": "What is 2 to the power of 10?",
   "options": [
    "1024",
-   "512",
-   "1000",
-   "2048"
+   "524",
+   "2048",
+   "1048"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -2404,10 +2404,10 @@ export const QUESTIONS = [
   "lv": 9,
   "q": "When comparing int x = -5 with unsigned int y = 10 in C, what happens to x?",
   "options": [
-   "It stays -5",
-   "It is converted to a large unsigned int",
-   "It becomes 0",
-   "It causes a compile error"
+   "It stays signed -5 during compare",
+   "It converts to a large unsigned int",
+   "It promotes both operands to long long",
+   "It truncates to zero before compare"
   ],
   "a": 1,
   "type": "C",
@@ -2490,9 +2490,9 @@ export const QUESTIONS = [
   "q": "Suppose R is telling the truth. Then P and Q are both lying. If P is lying when saying \"Q is lying\", what must Q be?",
   "options": [
    "A liar",
-   "A truth-teller (contradiction!)",
-   "Silent",
-   "Unknown"
+   "A truth-teller",
+   "Either truth-teller or liar",
+   "Cannot be deduced from R"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -2643,9 +2643,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"The principal decided to ___ the student’s apology, noting that everyone ___ Mark was ___ to the new rules.\"",
   "options": [
    "accept, except, amenable",
-   "except, accept, amendable",
-   "accept, expect, amenable",
-   "except, except, amenable"
+   "except, accept, amenable",
+   "accept, accept, amendable",
+   "except, except, amendable"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -2813,9 +2813,9 @@ export const QUESTIONS = [
   "q": "A is twice as efficient as B, and together they finish a project in 14 days. If C is 25% less efficient than A, how many days will B and C together take to finish the same project?",
   "options": [
    "16.8 days",
-   "14 days",
-   "18.5 days",
-   "15.2 days"
+   "15.8 days",
+   "17.2 days",
+   "14.8 days"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -2846,10 +2846,10 @@ export const QUESTIONS = [
   "lv": 10,
   "q": "With A + B = 6 units/day for 14 days, what is the total work?",
   "options": [
-   "56 units",
-   "70 units",
+   "74 units",
+   "94 units",
    "84 units",
-   "98 units"
+   "78 units"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -3051,9 +3051,9 @@ export const QUESTIONS = [
   "q": "What does the semicolon at the end of the for(...) line mean?",
   "options": [
    "The loop has an empty body",
-   "The loop runs only once",
-   "It is a syntax error",
-   "The printf is inside the loop"
+   "The loop executes once only",
+   "The next block stays inside it",
+   "The update step is skipped"
   ],
   "a": 0,
   "type": "C",
@@ -3101,10 +3101,10 @@ export const QUESTIONS = [
   "lv": 11,
   "q": "If 1 and 2 cross first (2 min), 1 returns with the torch (1 min), and 7 and 10 cross together (10 min), who brings the torch back next?",
   "options": [
-   "7",
-   "10",
-   "2 (already on the far side)",
-   "Nobody"
+   "Hiker 7",
+   "Hiker 10",
+   "Hiker 2",
+   "Hiker 1"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -3153,9 +3153,9 @@ export const QUESTIONS = [
   "q": "Fill in the blanks: \"___ Amazon is ___ longest river in South America, and its basin is rich ___ biodiversity.\"",
   "options": [
    "The, the, in",
-   "An, a, with",
-   "The, a, of",
-   "No article, the, in"
+   "No article, the, with",
+   "The, a, in",
+   "No article, a, with"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -3220,10 +3220,10 @@ export const QUESTIONS = [
   "lv": 12,
   "q": "Why is no article used before \"South America\"?",
   "options": [
-   "Most continent and country names do not take an article",
-   "It is a plural noun",
-   "It starts with a consonant",
-   "It is an adjective"
+   "Most continents and countries take zero article",
+   "Directional nouns like South forbid any article",
+   "Proper adjectives require zero article by rule",
+   "Two-word geographical phrases drop every article"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -3239,8 +3239,8 @@ export const QUESTIONS = [
   "options": [
    "25%",
    "20%",
-   "16.67%",
-   "30%"
+   "22.5%",
+   "15%"
   ],
   "a": 0,
   "type": "MATH",
@@ -3271,10 +3271,10 @@ export const QUESTIONS = [
   "lv": 12,
   "q": "He collects ₹1,000 for goods that cost him ₹800. What is his profit in rupees?",
   "options": [
-   "₹100",
-   "₹800",
+   "₹160",
+   "₹250",
    "₹200",
-   "₹250"
+   "₹180"
   ],
   "a": 2,
   "type": "MATH",
@@ -3324,8 +3324,8 @@ export const QUESTIONS = [
   "options": [
    "₹6,000",
    "₹9,000",
-   "₹7,500",
-   "₹5,000"
+   "₹6,500",
+   "₹7,000"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -3341,8 +3341,8 @@ export const QUESTIONS = [
   "options": [
    "₹1,440",
    "₹1,200",
-   "₹1,800",
-   "₹960"
+   "₹1,320",
+   "₹1,120"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -3356,10 +3356,10 @@ export const QUESTIONS = [
   "lv": 12,
   "q": "The actual interest (₹1,440) is ₹240 higher because part of the money earned an extra 4% (12% − 8%). 4% of what amount equals ₹240?",
   "options": [
-   "₹4,000",
-   "₹9,000",
+   "₹5,500",
+   "₹6,500",
    "₹6,000",
-   "₹8,000"
+   "₹7,000"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -3391,9 +3391,9 @@ export const QUESTIONS = [
   "q": "If 4% of P is 240, what is 1% of P?",
   "options": [
    "60",
-   "24",
-   "96",
-   "6"
+   "40",
+   "80",
+   "50"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -3458,9 +3458,9 @@ export const QUESTIONS = [
   "lv": 13,
   "q": "Because case 1 has no break statement, what happens after x += 2 executes?",
   "options": [
-   "The switch exits",
-   "It jumps to default",
-   "It repeats case 1",
+   "Control exits the switch block",
+   "Control jumps straight to default",
+   "Control re-evaluates switch header",
    "Execution falls through into case 2"
   ],
   "a": 3,
@@ -4019,10 +4019,10 @@ export const QUESTIONS = [
   "lv": 15,
   "q": "What do the three XOR statements (a ^= b; b ^= a; a ^= b;) do to a = 5 and b = 9?",
   "options": [
-   "Set both to 0",
-   "Swap their values so a = 9, b = 5",
-   "Add them together",
-   "Set both to 14"
+   "Assigns both to their bitwise OR",
+   "Swaps a and b to get 9 and 5",
+   "Clears both variables to zero",
+   "Copies b into a to get 9 and 9"
   ],
   "a": 1,
   "type": "C",
@@ -4308,10 +4308,10 @@ export const QUESTIONS = [
   "lv": 15,
   "q": "Why does a perfect square like 36 have an odd number of divisors?",
   "options": [
-   "It is divisible by 2",
-   "It has no prime factors",
-   "It is less than 100",
-   "Its square root (6) pairs with itself"
+   "It is divisible by both 2 and 3",
+   "It has more than two prime factors",
+   "It lies below the square-root bound",
+   "Its root 6 multiplies with itself"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -4598,9 +4598,9 @@ export const QUESTIONS = [
   "q": "Fill in the blanks: \"Despite being acquitted ___ all charges, he remained oblivious ___ the public outcry and indifferent ___ the media.\"",
   "options": [
    "of, to, to",
-   "from, of, with",
-   "of, about, for",
-   "with, to, from"
+   "from, to, of",
+   "of, with, from",
+   "from, with, to"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -4665,10 +4665,10 @@ export const QUESTIONS = [
   "lv": 17,
   "q": "To be \"oblivious\" means to be?",
   "options": [
-   "Unaware or unconscious of something",
-   "Deeply knowledgeable",
-   "Extremely angry",
-   "Carefully observant"
+   "Unaware of surrounding events",
+   "Steeped in specialized study",
+   "Filled with quiet resentment",
+   "Carefully alert to every cue"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -4699,10 +4699,10 @@ export const QUESTIONS = [
   "lv": 17,
   "q": "Because all ants are identical and move at the same speed, two ants bouncing off each other is equivalent to?",
   "options": [
-   "Both ants stopping",
-   "The two ants passing right through each other",
-   "Doubling their speed",
-   "One ant disappearing"
+   "Both ants coming to a halt",
+   "Ants passing through each other",
+   "Both ants reversing at half speed",
+   "Collision delays scaling with count"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -4920,10 +4920,10 @@ export const QUESTIONS = [
   "lv": 18,
   "q": "Why is Feb 29, 2020 NOT counted between Aug 15, 2020 and Aug 15, 2026?",
   "options": [
-   "February 2020 had already passed before August 2020",
-   "2020 was not a leap year",
-   "Leap years only occur every 8 years",
-   "August has 30 days"
+   "Feb 29, 2020 preceded Aug 15, 2020",
+   "2020 skipped Feb 29 under 400-year rule",
+   "Leap days count only at end of spans",
+   "Aug 15 shifts odd days only after 2021"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -4954,10 +4954,10 @@ export const QUESTIONS = [
   "lv": 18,
   "q": "If a 20% profit equals ₹60, what is the Cost Price (CP)?",
   "options": [
-   "₹120",
+   "₹280",
    "₹300",
-   "₹360",
-   "₹240"
+   "₹320",
+   "₹360"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -5292,12 +5292,12 @@ export const QUESTIONS = [
  {
   "id": "L16C3-S1",
   "lv": 19,
-  "q": "Notice that 2^5 = 32, which is equal to 33 − 1. What is the remainder when 2^5 is divided by 33?",
+  "q": "Notice that 2^5 = 32, which equals 33 − 1. What is the smallest positive remainder when 2^5 is divided by 33?",
   "options": [
    "1",
-   "32 (or -1)",
-   "0",
-   "2"
+   "32",
+   "22",
+   "31"
   ],
   "a": 1,
   "type": "MATH",
@@ -5309,11 +5309,11 @@ export const QUESTIONS = [
  {
   "id": "L16C3-S2",
   "lv": 19,
-  "q": "Rewrite 2^99 as (2^5)^19 × 2^4. Since 2^5 ≡ −1 (mod 33), what is (−1)^19 × 16 (mod 33)?",
+  "q": "Rewrite 2^99 as (2^5)^19 × 2^4. Since 2^5 ≡ −1 (mod 33), what is the least non-negative remainder of (−1)^19 × 16 (mod 33)?",
   "options": [
    "16",
    "1",
-   "-16 (which is 17 mod 33)",
+   "17",
    "32"
   ],
   "a": 2,
@@ -5363,9 +5363,9 @@ export const QUESTIONS = [
   "q": "Find the missing number in the third row:\nRow 1: [4, 7, 27]\nRow 2: [6, 5, 29]\nRow 3: [8, 9, ?]",
   "options": [
    "71",
-   "72",
-   "73",
-   "63"
+   "61",
+   "81",
+   "73"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -5379,10 +5379,10 @@ export const QUESTIONS = [
   "lv": 19,
   "q": "Check the rule (Col 1 × Col 2) − 1 on Row 2: (6 × 5) − 1 equals?",
   "options": [
-   "30",
+   "39",
    "29",
-   "31",
-   "11"
+   "19",
+   "31"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -5396,10 +5396,10 @@ export const QUESTIONS = [
   "lv": 19,
   "q": "Check the same rule (Col 1 × Col 2) − 1 on Row 1 [4, 7, 27]: what does (4 × 7) − 1 equal?",
   "options": [
-   "26",
+   "17",
    "27",
-   "28",
-   "15"
+   "37",
+   "28"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -5413,8 +5413,8 @@ export const QUESTIONS = [
   "lv": 19,
   "q": "Applying the rule (Col 1 × Col 2) − 1 to Row 3 [8, 9, ?], what is 8 × 9?",
   "options": [
-   "64",
-   "81",
+   "62",
+   "82",
    "72",
    "63"
   ],
@@ -5430,9 +5430,9 @@ export const QUESTIONS = [
   "lv": 19,
   "q": "What is 72 − 1?",
   "options": [
+   "61",
    "73",
    "70",
-   "72",
    "71"
   ],
   "a": 3,
@@ -5535,7 +5535,7 @@ export const QUESTIONS = [
    "41",
    "38",
    "44",
-   "39"
+   "51"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -5567,9 +5567,9 @@ export const QUESTIONS = [
   "q": "Subtracting those 60 extra runs from his 20th-innings score of 98 gives his OLD average. What was his old average?",
   "options": [
    "41",
-   "35",
+   "48",
    "38",
-   "44"
+   "35"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -5584,7 +5584,7 @@ export const QUESTIONS = [
   "q": "Adding the 3-run increase to the old average of 38 gives his new average of?",
   "options": [
    "38",
-   "44",
+   "51",
    "42",
    "41"
   ],
@@ -5601,9 +5601,9 @@ export const QUESTIONS = [
   "q": "What is 20 × 3?",
   "options": [
    "60",
-   "23",
-   "57",
-   "63"
+   "50",
+   "70",
+   "80"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -5618,9 +5618,9 @@ export const QUESTIONS = [
   "q": "Choose the correct option: \"___ Sahara is ___ arid desert where travelers must ___ to extreme temperatures.\"",
   "options": [
    "The, an, adapt",
-   "A, an, adopt",
-   "The, a, adept",
-   "No article, an, adapt"
+   "No article, an, adopt",
+   "The, a, adopt",
+   "No article, a, adapt"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -5736,10 +5736,10 @@ export const QUESTIONS = [
   "lv": 20,
   "q": "In the telescoping sum (1 − 1/2) + (1/2 − 1/3) + ... + (1/99 − 1/100), which terms survive?",
   "options": [
-   "All middle terms",
-   "Only 1/2 and 1/99",
-   "Only the first term (1) and last term (−1/100)",
-   "Zero terms"
+   "All odd-indexed terms only",
+   "Every fractional denominator",
+   "Only first 1 and last -1/100",
+   "Every middle pair plus 1/100"
   ],
   "a": 2,
   "type": "MATH",
@@ -5787,10 +5787,10 @@ export const QUESTIONS = [
   "lv": 21,
   "q": "You have 10 jars of pills. Normal pills weigh 10 g each, but one jar contains contaminated pills weighing 11 g each. Using a digital weighing scale (which gives an exact weight reading) only ONCE, how do you find the contaminated jar?",
   "options": [
-   "Take 1 pill from Jar 1, 2 from Jar 2, ..., 10 from Jar 10, and weigh them together",
-   "Weigh 5 jars on the scale at once",
-   "Take 1 pill from each jar and weigh all 10",
-   "Weigh Jar 1 and Jar 10 together"
+   "Take 1 pill from Jar 1, 2 from Jar 2, ..., 10 from Jar 10",
+   "Split 5 jars left vs 5 right and weigh their combined pills",
+   "Take equal samples of 5 pills each from five jars at once",
+   "Number the jars and weigh 10 pills only from even-indexed jars"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -5925,7 +5925,7 @@ export const QUESTIONS = [
   "options": [
    "42",
    "40",
-   "43",
+   "31",
    "41"
   ],
   "a": 3,
@@ -5958,9 +5958,9 @@ export const QUESTIONS = [
   "q": "What is the output?\r\nint s = 0;\r\nfor (int i = 1; i <= 3; i++) {\r\n    for (int j = 1; j <= 3; j++) {\r\n        if ((i + j) % 2 == 0) continue;\r\n        s += i * j;\r\n    }\r\n}\r\nprintf(\"%d\", s);",
   "options": [
    "16",
-   "36",
    "20",
-   "12"
+   "26",
+   "18"
   ],
   "a": 0,
   "type": "C",
@@ -6025,10 +6025,10 @@ export const QUESTIONS = [
   "lv": 21,
   "q": "When (i + j) % 2 == 0 is true, what does continue do?",
   "options": [
-   "Skips s += i * j for that iteration",
-   "Stops both loops",
-   "Resets s to 0",
-   "Prints s"
+   "Skips s += i * j in that pass",
+   "Terminates the inner loop early",
+   "Breaks out of both nested loops",
+   "Skips the j++ update statement"
   ],
   "a": 0,
   "type": "C",
@@ -6045,7 +6045,7 @@ export const QUESTIONS = [
    "40 years",
    "32 years",
    "48 years",
-   "36 years"
+   "50 years"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -6111,9 +6111,9 @@ export const QUESTIONS = [
   "q": "What is 5 × 8 years?",
   "options": [
    "40 years",
+   "30 years",
    "48 years",
-   "32 years",
-   "45 years"
+   "32 years"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -6144,10 +6144,10 @@ export const QUESTIONS = [
   "lv": 22,
   "q": "Suppose C were wearing a blue hat. If A and B were ALSO wearing blue hats, what would happen immediately?",
   "options": [
-   "Everyone would see two blue hats and stay silent",
-   "Whoever saw two blue hats would immediately know theirs is red (since at least one is red)",
-   "They would swap hats",
-   "Nobody could ever know"
+   "Every logician sees two blue hats and waits",
+   "Any logician seeing two blue knows theirs is red",
+   "Two logicians speak at once after one pause",
+   "No logician can deduce their hat color first"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -6161,10 +6161,10 @@ export const QUESTIONS = [
   "lv": 22,
   "q": "Suppose A wears red and B wears blue (while C wears blue). Looking at B and C (both blue), A would immediately know A’s hat is red and speak first. Since A stays silent, what does C deduce?",
   "options": [
-   "A sees at least one red hat among B and C",
-   "A is blind",
-   "B has a red hat",
-   "All three hats are blue"
+   "A saw at least one red hat among B and C",
+   "A deduced B and C must both wear red hats",
+   "C must actually be wearing a blue hat too",
+   "All three hats must be of the same color"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -6213,9 +6213,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"The envoy tried to ___ the skeptical minister ___ the treaty’s merits, while ensuring his comments remained ___ to the peace talks.\"",
   "options": [
    "apprise, of, germane",
-   "appraise, of, germane",
+   "appraise, with, germane",
    "apprise, with, relevant",
-   "appraise, about, adjacent"
+   "appraise, of, adjacent"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -6316,8 +6316,8 @@ export const QUESTIONS = [
   "options": [
    "77",
    "79",
-   "75",
-   "57"
+   "59",
+   "69"
   ],
   "a": 1,
   "type": "MATH",
@@ -6367,8 +6367,8 @@ export const QUESTIONS = [
   "options": [
    "66.14",
    "65.14",
-   "65.42",
-   "64.14"
+   "66.28",
+   "65.86"
   ],
   "a": 0,
   "type": "MATH",
@@ -6383,9 +6383,9 @@ export const QUESTIONS = [
   "q": "Find the next number in the series: 4, 11, 25, 49, 86, ?",
   "options": [
    "139",
+   "129",
    "136",
-   "142",
-   "133"
+   "149"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -6433,9 +6433,9 @@ export const QUESTIONS = [
   "lv": 23,
   "q": "Adding 16 to the last first-difference (37) gives the next jump of?",
   "options": [
+   "43",
    "51",
    "55",
-   "50",
    "53"
   ],
   "a": 3,
@@ -6451,8 +6451,8 @@ export const QUESTIONS = [
   "q": "What is 86 + 53?",
   "options": [
    "139",
-   "138",
-   "140",
+   "129",
+   "141",
    "137"
   ],
   "a": 0,
@@ -6637,10 +6637,10 @@ export const QUESTIONS = [
   "lv": 24,
   "q": "Two diagonally opposite corner squares are removed from a standard 8 × 8 chessboard, leaving 62 squares. You have 31 dominoes, each sized 2 × 1 (covering two adjacent squares). How many valid ways exist to completely cover the remaining 62 squares with the 31 dominoes?",
   "options": [
-   "0 (it is impossible)",
+   "0",
    "1",
-   "31",
-   "62"
+   "2",
+   "31"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -6654,10 +6654,10 @@ export const QUESTIONS = [
   "lv": 24,
   "q": "On a standard 8 × 8 chessboard (32 white and 32 black squares), what color are two diagonally opposite corner squares?",
   "options": [
-   "One white and one black",
-   "Both the same color (e.g., both white)",
-   "Neither color",
-   "Alternating colors"
+   "One white and one black square",
+   "Both squares of the same color",
+   "Either same or opposite by corner",
+   "Undefined due to board orientation"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -6688,10 +6688,10 @@ export const QUESTIONS = [
   "lv": 24,
   "q": "Every 2 × 1 domino placed horizontally or vertically on a chessboard must cover?",
   "options": [
-   "Two white squares",
-   "Two black squares",
-   "Only corner squares",
-   "Exactly 1 white square and 1 black square"
+   "Two adjacent squares of same color",
+   "Two squares on an even board row",
+   "At least one boundary corner square",
+   "One white and one black square"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -6708,7 +6708,7 @@ export const QUESTIONS = [
    "30",
    "31",
    "32",
-   "62"
+   "29"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -6876,9 +6876,9 @@ export const QUESTIONS = [
   "q": "What is 5/4 − 1/4?",
   "options": [
    "1",
-   "4/0",
    "1/2",
-   "6/4"
+   "3/2",
+   "3/4"
   ],
   "a": 0,
   "type": "MATH",
@@ -6909,10 +6909,10 @@ export const QUESTIONS = [
   "lv": 25,
   "q": "How many years does each son’s share earn interest before turning 18?",
   "options": [
-   "12 and 14 years",
-   "6 years (younger) and 4 years (older)",
-   "18 years each",
-   "2 and 4 years"
+   "8 and 6 years",
+   "6 and 4 years",
+   "5 and 3 years",
+   "7 and 5 years"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -6978,9 +6978,9 @@ export const QUESTIONS = [
   "q": "If \"+\" means \"divided by\", \"−\" means \"multiplied by\", \"×\" means \"added to\", and \"÷\" means \"subtracted from\", what is the value of: 36 + 6 − 4 × 15 ÷ 9 ?",
   "options": [
    "30",
-   "24",
-   "36",
-   "18"
+   "20",
+   "40",
+   "24"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -7028,9 +7028,9 @@ export const QUESTIONS = [
   "lv": 25,
   "q": "Now evaluate 24 + 15 − 9:",
   "options": [
-   "39",
+   "20",
    "48",
-   "18",
+   "36",
    "30"
   ],
   "a": 3,
@@ -7164,10 +7164,10 @@ export const QUESTIONS = [
   "lv": 25,
   "q": "For n people to cross in a 2-person boat without constraints, the minimum crossings is 2n − 3 (which would be 9 for 6 people). Why does the cannibal constraint require extra crossings?",
   "options": [
-   "The boat sinks with 2 cannibals",
-   "You must shuttle cannibals back and forth to prevent outnumbering soldiers on either bank",
-   "Soldiers cannot row",
-   "Only 1 person can row"
+   "Each round trip limits capacity to 1 passenger",
+   "Extra trips shuttle cannibals without outnumbering soldiers",
+   "Returning empty is disallowed by the 2-person limit",
+   "Soldiers can never leave two cannibals together alone"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -7215,10 +7215,10 @@ export const QUESTIONS = [
   "lv": 25,
   "q": "If there are 0 soldiers and 3 cannibals on a bank, is the safety rule violated?",
   "options": [
-   "No, the rule only applies when at least 1 soldier is present",
-   "Yes, cannibals cannot be alone",
-   "Yes, 3 > 0",
-   "Only at night"
+   "No, the constraint applies only when soldiers are present",
+   "Yes, because 3 cannibals still outnumber 0 soldiers",
+   "Yes, because 3 people exceed bank holding limits",
+   "No, unless the boat is currently docked at that bank"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -7233,9 +7233,9 @@ export const QUESTIONS = [
   "q": "Fill in the blanks: \"___ Alps are renowned ___ skiing, and ___ European Union invests heavily in alpine infrastructure.\"",
   "options": [
    "The, for, the",
-   "No article, in, an",
-   "The, with, a",
-   "An, for, the"
+   "No article, with, the",
+   "The, with, an",
+   "No article, for, an"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -7300,10 +7300,10 @@ export const QUESTIONS = [
   "lv": 26,
   "q": "What does \"renowned\" mean?",
   "options": [
-   "Famous and widely admired",
-   "Completely unknown",
-   "Recently renovated",
-   "Steep and dangerous"
+   "Widely admired and famous",
+   "Completely obscure locally",
+   "Recently rebuilt by teams",
+   "Quietly reserved in tone"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -7368,9 +7368,9 @@ export const QUESTIONS = [
   "lv": 26,
   "q": "At a draining rate of 1 L/hr, how long does the leak take to empty all 40 litres?",
   "options": [
-   "20 hours",
-   "10 hours",
-   "80 hours",
+   "32 hours",
+   "36 hours",
+   "44 hours",
    "40 hours"
   ],
   "a": 3,
@@ -7472,7 +7472,7 @@ export const QUESTIONS = [
   "options": [
    "27",
    "23",
-   "21",
+   "37",
    "29"
   ],
   "a": 0,
@@ -7555,10 +7555,10 @@ export const QUESTIONS = [
   "lv": 27,
   "q": "In C, what does a >>= 1 do to a positive integer a?",
   "options": [
-   "Divides a by 2 (integer division)",
-   "Multiplies a by 2",
-   "Adds 1 to a",
-   "Clears all bits of a"
+   "Divides positive a by 2",
+   "Multiplies positive a by 2",
+   "Rotates low bit into sign bit",
+   "Clears the least significant bit"
   ],
   "a": 0,
   "type": "C",
@@ -7589,10 +7589,10 @@ export const QUESTIONS = [
   "lv": 27,
   "q": "Consider the dreamers who are also realists (\"Some dreamers are realists\"). Since NO realist is a cynic, can those dreamers be cynics?",
   "options": [
-   "Yes",
-   "No, so Conclusion I definitely follows",
-   "Only if they are artists",
-   "Cannot be determined"
+   "Yes, those dreamers may be cynics",
+   "No, none of those dreamers are cynics",
+   "Only if those dreamers are artists",
+   "Cannot be determined from premises"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -7606,10 +7606,10 @@ export const QUESTIONS = [
   "lv": 27,
   "q": "Does \"All artists are dreamers\" and \"Some dreamers are realists\" force the Artists circle to overlap with the Realists circle?",
   "options": [
-   "Yes, always",
-   "Yes, completely",
-   "No, the overlap between Dreamers and Realists can be outside Artists",
-   "Only when there are no cynics"
+   "Yes, every artist must be a realist",
+   "Yes, at least one artist is realist",
+   "No, Realists can lie outside Artists",
+   "Only when cynics overlap with dreamers"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -7624,9 +7624,9 @@ export const QUESTIONS = [
   "q": "Because Conclusion II (\"Some artists are realists\") is only a possibility and not guaranteed in all valid diagrams, it is considered?",
   "options": [
    "Logically valid",
-   "Definitely true",
+   "Necessarily true",
    "Equivalent to I",
-   "Logically invalid (does not follow)"
+   "Logically invalid"
   ],
   "a": 3,
   "type": "LOGIC",
@@ -7743,9 +7743,9 @@ export const QUESTIONS = [
   "q": "You are given 2 identical eggs and access to a 100-story building. An egg breaks if dropped from floor F or higher, and survives if dropped below floor F. What is the minimum number of drops required in the WORST CASE to guarantee finding the exact critical floor F?",
   "options": [
    "14",
-   "10",
-   "50",
-   "7"
+   "13",
+   "15",
+   "10"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -7793,9 +7793,9 @@ export const QUESTIONS = [
   "lv": 28,
   "q": "Calculate 14 × 15 ÷ 2:",
   "options": [
-   "91",
+   "95",
+   "115",
    "120",
-   "100",
    "105"
   ],
   "a": 3,
@@ -7810,10 +7810,10 @@ export const QUESTIONS = [
   "lv": 28,
   "q": "Why can you not just use binary search (dropping at floor 50 first) to minimize worst-case drops?",
   "options": [
-   "If Egg 1 breaks at 50, Egg 2 must linearly check floors 1 to 49 (50 drops total)",
-   "Eggs cannot survive a 50-story drop",
-   "Binary search only works with 10 eggs",
-   "50 is an even number"
+   "Breaking at 50 forces linear drops from 1 to 49",
+   "Halving rounds downward to miss boundary floors",
+   "Halving guarantees 10 worst-case drops instead of 14",
+   "Breaking at 50 wastes Egg 2 on even-numbered floors"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -7828,9 +7828,9 @@ export const QUESTIONS = [
   "q": "Let N = 2^4 × 3^3 × 5^2. How many positive divisors of N are perfect squares?",
   "options": [
    "12",
-   "6",
-   "24",
-   "8"
+   "8",
+   "10",
+   "16"
   ],
   "a": 0,
   "type": "MATH",
@@ -7844,10 +7844,10 @@ export const QUESTIONS = [
   "lv": 28,
   "q": "For a divisor 2^a × 3^b × 5^c to be a perfect square, all exponents a, b, and c must be?",
   "options": [
-   "Odd numbers",
-   "Even numbers (including 0)",
-   "Prime numbers",
-   "Greater than 1"
+   "Positive odd integers",
+   "Even non-negative integers",
+   "Strict multiples of 3",
+   "Strictly prime integers"
   ],
   "a": 1,
   "type": "MATH",
@@ -7978,12 +7978,12 @@ export const QUESTIONS = [
  {
   "id": "L36C2-S4",
   "lv": 28,
-  "q": "Notice that 264 × 2 = 528. Therefore, 52.8 ÷ 264 equals?",
+  "q": "If Profit = ₹52.80 and Cost Price = ₹264, what is the decimal ratio Profit ÷ CP?",
   "options": [
-   "0.2 (or 20%)",
-   "0.02 (or 2%)",
-   "0.5 (or 50%)",
-   "0.12 (or 12%)"
+   "0.2",
+   "0.02",
+   "0.25",
+   "0.18"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -7998,9 +7998,9 @@ export const QUESTIONS = [
   "q": "Choose the correct option: \"The author’s ___ tone could not ___ the critics, who remained ___ to his sudden change of heart.\"",
   "options": [
    "censorious, mollify, impervious",
-   "censurious, nullify, impervious",
-   "censorious, mollify, imperious",
-   "sensorious, pacify, impervious"
+   "censurious, mollify, imperious",
+   "censorious, nullify, imperious",
+   "sensorious, nullify, impervious"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -8201,10 +8201,10 @@ export const QUESTIONS = [
   "lv": 29,
   "q": "With 3 weighings, a balance scale can distinguish up to 3³ = ? balls when the odd ball is known to be heavier.",
   "options": [
-   "9",
+   "17",
    "18",
    "27",
-   "81"
+   "36"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -8236,9 +8236,9 @@ export const QUESTIONS = [
   "q": "What is 3 × 3 × 3?",
   "options": [
    "27",
-   "9",
+   "17",
    "18",
-   "24"
+   "37"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -8372,7 +8372,7 @@ export const QUESTIONS = [
   "q": "Once the wall reaches 30 units during the mason’s turn, the job is done! So save 3 units for the mason’s final day: how many units must be built before that final day?",
   "options": [
    "30 units",
-   "25 units",
+   "17 units",
    "27 units",
    "28 units"
   ],
@@ -8388,9 +8388,9 @@ export const QUESTIONS = [
   "lv": 30,
   "q": "At 1 net unit per 2-day cycle, how many days does it take to complete 27 cycles (27 units)?",
   "options": [
-   "27 days",
    "52 days",
    "56 days",
+   "44 days",
    "54 days"
   ],
   "a": 3,
@@ -8408,7 +8408,7 @@ export const QUESTIONS = [
    "55",
    "54",
    "56",
-   "60"
+   "65"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -8677,10 +8677,10 @@ export const QUESTIONS = [
   "lv": 31,
   "q": "You are blindfolded in a dark room at a table with 100 coins: 20 are Heads-up and 80 are Tails-up. You cannot feel which side is up. How can you divide the 100 coins into two piles (not necessarily equal in size) that are GUARANTEED to have the exact same number of Heads-up coins?",
   "options": [
-   "Take any 20 coins into Pile A, flip all 20 of them over, and leave the other 80 in Pile B",
-   "Divide the 100 coins into two piles of 50 and flip one pile",
-   "Take 20 coins into Pile A and leave them untouched",
-   "Flip all 100 coins over and split 50-50"
+   "Move 20 coins to Pile A, flip all 20, leave 80 in Pile B",
+   "Split into two piles of 50 coins and flip one pile of 50",
+   "Move 20 coins to Pile A untouched and flip the 80 in Pile B",
+   "Split into 40 and 60 coins and flip only the smaller pile"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -8745,10 +8745,10 @@ export const QUESTIONS = [
   "lv": 31,
   "q": "Do Pile A (20 − h Heads) and Pile B (20 − h Heads) now have the exact same number of Heads regardless of h?",
   "options": [
-   "Yes, always",
-   "Only when h = 10",
-   "Only when h = 0",
-   "Never"
+   "Yes, for every 0 <= h <= 20",
+   "Yes, but only when h is even",
+   "No, only when h = 10 exactly",
+   "No, it requires flipping Pile B too"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -8796,10 +8796,10 @@ export const QUESTIONS = [
   "lv": 31,
   "q": "What is the profit earned on the sale (SP − CP), which becomes the principal invested?",
   "options": [
-   "₹1,440",
-   "₹1,000",
+   "₹1,320",
+   "₹1,100",
    "₹1,200",
-   "₹1,500"
+   "₹1,440"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -8813,9 +8813,9 @@ export const QUESTIONS = [
   "lv": 31,
   "q": "What is the simple interest on ₹1,200 at 15% per annum for 4 years: (1200 × 15 × 4) / 100?",
   "options": [
-   "₹600",
-   "₹900",
-   "₹480",
+   "₹680",
+   "₹760",
+   "₹640",
    "₹720"
   ],
   "a": 3,
@@ -8845,7 +8845,7 @@ export const QUESTIONS = [
  {
   "id": "L39C1-M",
   "lv": 31,
-  "q": "How many pairs of positive integers (a, b) exist such that a + b = 144 and HCF(a, b) = 12?",
+  "q": "How many unordered pairs of positive integers {a, b} exist such that a + b = 144 and HCF(a, b) = 12?",
   "options": [
    "2",
    "4",
@@ -8864,7 +8864,7 @@ export const QUESTIONS = [
   "lv": 31,
   "q": "Write a = 12x and b = 12y where x and y are coprime positive integers (HCF(x, y) = 1). From 12x + 12y = 144, what is x + y?",
   "options": [
-   "144",
+   "14",
    "12",
    "24",
    "6"
@@ -8933,9 +8933,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"___ Pacific Ocean is vast, yet mariners must remain ___ of sudden storms and ___ their course accordingly.\"",
   "options": [
    "The, wary, alter",
-   "A, weary, altar",
-   "The, weary, alter",
-   "No article, wary, altar"
+   "No article, wary, altar",
+   "The, weary, altar",
+   "No article, weary, alter"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -9085,10 +9085,10 @@ export const QUESTIONS = [
   "lv": 32,
   "q": "In Iteration 1 (a = 4, b = 4), why did --b return 3 instead of 4?",
   "options": [
-   "Pre-decrement (--b) subtracts 1 BEFORE returning the value",
-   "Post-decrement returns the new value",
-   "b started at 3",
-   "The loop ran 4 times"
+   "Pre-decrement subtracts 1 before returning",
+   "Post-decrement updates prior to reading",
+   "b was promoted to unsigned before check",
+   "Ternary evaluates both branches first"
   ],
   "a": 0,
   "type": "C",
@@ -9102,10 +9102,10 @@ export const QUESTIONS = [
   "lv": 32,
   "q": "You have a SINGLE non-uniform rope that takes 60 minutes to burn completely from one end to the other, and a box of matches. How can you measure an exact duration of 15 minutes?",
   "options": [
-   "It is impossible to guarantee 15 minutes using only one non-uniform rope",
-   "Light one end and wait until 1/4 burns",
-   "Fold the rope in quarters and light one end",
-   "Light both ends simultaneously to get 15 minutes"
+   "It is impossible using only a single rope",
+   "Light one end and mark one-quarter length",
+   "Fold it into quarters and ignite one tip",
+   "Light both ends and count to half its burn"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -9119,10 +9119,10 @@ export const QUESTIONS = [
   "lv": 32,
   "q": "Why does lighting both ends of ONE 60-minute non-uniform rope measure 30 minutes rather than 15 minutes?",
   "options": [
-   "Two flames consume the rope twice as fast (60 ÷ 2 = 30 min)",
-   "The flames go out in the middle",
-   "It takes 60 minutes anyway",
-   "You need water to stop it"
+   "Two fronts consume 60 burn-minutes in 30 min",
+   "Non-uniform density speeds flames near ends",
+   "Meeting at the physical midpoint takes 15 min",
+   "Flame speed doubles only for uniform ropes"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -9136,10 +9136,10 @@ export const QUESTIONS = [
   "lv": 32,
   "q": "If you light both ends AND a third point in the middle (creating 4 burning fronts), why is that NOT guaranteed to take 15 minutes on a non-uniform rope?",
   "options": [
-   "4 flames burn in 10 minutes",
-   "Matches cannot light the middle",
-   "The two segments on either side of the middle point may have completely different burn times",
-   "The rope explodes"
+   "Four burning fronts extinguish earlier due to overlap",
+   "Cutting into four pieces cuts burn time regardless of thickness",
+   "Midpoint split gives unequal burn durations on each half",
+   "Lighting four fronts always forces at least 20 minutes"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -9171,9 +9171,9 @@ export const QUESTIONS = [
   "q": "With 2 ropes, you light Rope 1 at both ends and Rope 2 at one end; when Rope 1 finishes (30 min), lighting Rope 2’s other end measures the remaining?",
   "options": [
    "15 minutes",
-   "30 minutes",
-   "45 minutes",
-   "60 minutes"
+   "20 minutes",
+   "25 minutes",
+   "30 minutes"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -9204,10 +9204,10 @@ export const QUESTIONS = [
   "lv": 33,
   "q": "Since all routers are servers and no server is a client, can any router be a client?",
   "options": [
-   "Yes, some",
-   "No (Conclusion I follows)",
-   "Cannot be determined",
-   "Yes, all"
+   "Yes, some routers can be clients",
+   "No, zero routers can be clients",
+   "Yes, if some switches are servers",
+   "Cannot be uniquely determined"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -9221,10 +9221,10 @@ export const QUESTIONS = [
   "lv": 33,
   "q": "Consider the switches that are clients (\"Some switches are clients\"). Since NO client is a server, can those switches be servers?",
   "options": [
-   "Yes",
-   "Only if they are routers",
-   "No, so Conclusion II definitely follows",
-   "All switches are servers"
+   "Yes, all such switches are servers",
+   "Only if those switches are routers",
+   "No, none of those switches are servers",
+   "Cannot be determined from premises"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -9240,7 +9240,7 @@ export const QUESTIONS = [
   "options": [
    "Some R are C",
    "All C are R",
-   "Some R are not C only",
+   "All R are C",
    "No R is C"
   ],
   "a": 3,
@@ -9255,10 +9255,10 @@ export const QUESTIONS = [
   "lv": 33,
   "q": "In logic, \"No A is B\" means the sets A and B are completely?",
   "options": [
-   "Disjoint (non-overlapping)",
-   "Identical",
-   "Subsets of each other",
-   "Infinite"
+   "Disjoint sets",
+   "Identical sets",
+   "Overlapping sets",
+   "Superset-subset pairs"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -9274,8 +9274,8 @@ export const QUESTIONS = [
   "options": [
    "81",
    "79.2",
-   "80",
-   "78.5"
+   "80.4",
+   "83.1"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -9306,10 +9306,10 @@ export const QUESTIONS = [
   "lv": 33,
   "q": "What is the total score of all 60 students (60 × 75.6)?",
   "options": [
-   "4,320",
-   "4,500",
+   "4,516",
+   "4,556",
    "4,536",
-   "4,620"
+   "4,526"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -9324,8 +9324,8 @@ export const QUESTIONS = [
   "q": "Subtracting the boys’ total score (36 × 72 = 2,592) from 4,536 gives the girls’ total score of 1,944. What is 1,944 ÷ 24?",
   "options": [
    "79",
+   "71",
    "82",
-   "80",
    "81"
   ],
   "a": 3,
@@ -9476,10 +9476,10 @@ export const QUESTIONS = [
   "lv": 33,
   "q": "What does the adjective \"superfluous\" mean?",
   "options": [
-   "Critically needed",
-   "Extremely rare",
-   "Unnecessary, especially through being more than enough",
-   "Underneath the surface"
+   "Indispensable beyond all doubt",
+   "Infrequent across whole regions",
+   "Unnecessary beyond what is needed",
+   "Superficial lacking deeper merit"
   ],
   "a": 2,
   "type": "ENGLISH",
@@ -9544,10 +9544,10 @@ export const QUESTIONS = [
   "lv": 34,
   "q": "What classic algorithm does this loop implement for base a = 2 and exponent b = 5?",
   "options": [
-   "Greatest Common Divisor",
-   "Binary exponentiation (computing a^b)",
-   "Bubble sort",
-   "Factorial"
+   "Extended Euclidean division",
+   "Binary exponentiation of a^b",
+   "Recursive merge partitioning",
+   "Modular multiplicative inverse"
   ],
   "a": 1,
   "type": "C",
@@ -9564,7 +9564,7 @@ export const QUESTIONS = [
    "16",
    "64",
    "32",
-   "8"
+   "24"
   ],
   "a": 2,
   "type": "C",
@@ -9596,9 +9596,9 @@ export const QUESTIONS = [
   "q": "What is 2 to the power of 5 (2⁵)?",
   "options": [
    "32",
-   "10",
+   "64",
    "16",
-   "64"
+   "25"
   ],
   "a": 0,
   "type": "C",
@@ -9680,10 +9680,10 @@ export const QUESTIONS = [
   "lv": 34,
   "q": "Can the wolf and the cabbage be left alone together on a bank?",
   "options": [
-   "Yes, wolves do not eat cabbages",
-   "No, the wolf eats the cabbage",
-   "No, the cabbage eats the wolf",
-   "Only in the boat"
+   "Yes, neither consumes the other",
+   "No, the wolf will eat the cabbage",
+   "No, only when the boat sits nearby",
+   "Yes, unless the goat crossed earlier"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -9699,8 +9699,8 @@ export const QUESTIONS = [
   "options": [
    "700",
    "350",
-   "490",
-   "25"
+   "1400",
+   "490"
   ],
   "a": 0,
   "type": "MATH",
@@ -9750,7 +9750,7 @@ export const QUESTIONS = [
   "options": [
    "350",
    "490",
-   "140",
+   "1400",
    "700"
   ],
   "a": 3,
@@ -9868,9 +9868,9 @@ export const QUESTIONS = [
   "q": "Find the missing number in the sequence: 2, 6, 15, 31, 56, ?",
   "options": [
    "92",
-   "88",
+   "82",
    "96",
-   "81"
+   "88"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -9884,10 +9884,10 @@ export const QUESTIONS = [
   "lv": 35,
   "q": "Find the differences between consecutive terms: (6 − 2), (15 − 6), (31 − 15), (56 − 31). What sequence of numbers do they form?",
   "options": [
-   "2, 4, 8, 16",
-   "4, 9, 16, 25 (squares: 2², 3², 4², 5²)",
-   "3, 6, 9, 12",
-   "5, 10, 15, 20"
+   "4, 8, 16, 32",
+   "4, 9, 16, 25",
+   "3, 9, 15, 21",
+   "4, 12, 20, 28"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -9901,10 +9901,10 @@ export const QUESTIONS = [
   "lv": 35,
   "q": "Following the pattern of consecutive perfect squares (2², 3², 4², 5²), what is the next difference (6²)?",
   "options": [
-   "25",
+   "26",
    "49",
    "36",
-   "30"
+   "25"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -9936,8 +9936,8 @@ export const QUESTIONS = [
   "q": "What is 6 squared (6²)?",
   "options": [
    "36",
-   "12",
-   "18",
+   "16",
+   "26",
    "64"
   ],
   "a": 0,
@@ -9953,9 +9953,9 @@ export const QUESTIONS = [
   "q": "Choose the correct option: \"She has ___ innate aptitude ___ languages and is proficient ___ five dialects, including ___ Mandarin.\"",
   "options": [
    "an, for, in, no article",
-   "a, in, at, the",
-   "an, to, with, no article",
-   "the, for, in, a"
+   "a, for, at, no article",
+   "an, to, in, the",
+   "a, to, at, the"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -10054,10 +10054,10 @@ export const QUESTIONS = [
   "lv": 35,
   "q": "At i = 0, i % 2 == 0 is true and a++ returns 0 (setting a = 1), so else-if runs b++ (setting b = 1). At i = 2, i % 2 == 0 is true and a starts at 2. Why does the first branch execute b++ at i = 2?",
   "options": [
-   "Because a was 0",
-   "Because i % 2 == 0 was true AND a++ returned 2 (non-zero/true)",
-   "Because b was 0",
-   "Because of an infinite loop"
+   "Because i % 2 == 0 and a++ gave 0",
+   "Because i % 2 == 0 and a++ gave 2",
+   "Because else-if fell through to it",
+   "Because b++ triggered short-circuit"
   ],
   "a": 1,
   "type": "C",
@@ -10071,10 +10071,10 @@ export const QUESTIONS = [
   "lv": 35,
   "q": "At i = 1 and i = 3, why is b++ inside \"else if (i % 2 != 0 || b++)\" NOT executed?",
   "options": [
-   "Because i > 3",
-   "Because b is already 2",
-   "Because i % 2 != 0 is true, so || short-circuits",
-   "Because a++ fails"
+   "Because i is already >= 1",
+   "Because b reaches upper limit 2",
+   "Because || short-circuits on true",
+   "Because != has lower precedence"
   ],
   "a": 2,
   "type": "C",
@@ -10088,10 +10088,10 @@ export const QUESTIONS = [
   "lv": 35,
   "q": "In C, what does any non-zero integer value (such as 2) evaluate to in a boolean condition?",
   "options": [
-   "False (0)",
-   "Undefined",
-   "Compile error",
-   "True (non-zero)"
+   "Logical False (0)",
+   "Undefined trap value",
+   "Unmodified literal (2)",
+   "Logical True (1)"
   ],
   "a": 3,
   "type": "C",
@@ -10124,8 +10124,8 @@ export const QUESTIONS = [
   "options": [
    "126",
    "127",
-   "64",
-   "128"
+   "125",
+   "66"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -10141,8 +10141,8 @@ export const QUESTIONS = [
   "options": [
    "127",
    "126",
-   "63",
-   "128"
+   "125",
+   "116"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -10192,8 +10192,8 @@ export const QUESTIONS = [
   "options": [
    "126",
    "128",
-   "63",
-   "125"
+   "124",
+   "116"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -10293,8 +10293,8 @@ export const QUESTIONS = [
   "q": "A and B together can complete a task in 12 days, B and C together in 15 days, and C and A together in 20 days. In how many days can A alone complete the entire task?",
   "options": [
    "30 days",
-   "20 days",
-   "60 days",
+   "24 days",
+   "36 days",
    "40 days"
   ],
   "a": 0,
@@ -10343,9 +10343,9 @@ export const QUESTIONS = [
   "lv": 36,
   "q": "Subtracting (B + C) = 4 units/day from (A + B + C) = 6 units/day gives A’s daily rate of 2 units/day. How many days does A take to finish 60 units (60 ÷ 2)?",
   "options": [
+   "24 days",
+   "36 days",
    "20 days",
-   "15 days",
-   "45 days",
    "30 days"
   ],
   "a": 3,
@@ -10361,9 +10361,9 @@ export const QUESTIONS = [
   "q": "What is the LCM of 12, 15, and 20?",
   "options": [
    "60",
-   "30",
-   "120",
-   "180"
+   "40",
+   "80",
+   "120"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -10394,10 +10394,10 @@ export const QUESTIONS = [
   "lv": 37,
   "q": "An \"ostentatious\" display of wealth is characterized by?",
   "options": [
-   "Quiet simplicity",
-   "Vulgar or pretentious showiness designed to impress",
-   "Careful budgeting",
-   "Secret charity"
+   "Quiet humility meant to pass unseen",
+   "Showy excess designed to attract awe",
+   "Strict thrift aimed at preserving funds",
+   "Private generosity given without name"
   ],
   "a": 1,
   "type": "ENGLISH",
@@ -10443,12 +10443,12 @@ export const QUESTIONS = [
  {
   "id": "L43C3-S4",
   "lv": 37,
-  "q": "Which preposition normally follows \"acquiesce\"?",
+  "q": "In formal prose, \"acquiesce\" traditionally pairs with which preposition (as in \"acquiesce ___ a decision\")?",
   "options": [
-   "in (or to)",
-   "against",
-   "from",
-   "off"
+   "in",
+   "for",
+   "with",
+   "from"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -10598,10 +10598,10 @@ export const QUESTIONS = [
   "lv": 37,
   "q": "Initially, the differences are 15 − 13 = 2, 17 − 15 = 2, and 17 − 13 = 4. For all chameleons to become one color, two of the counts must become 0 (so their difference becomes 0, which is divisible by 3). Are any of the initial differences (2, 2, 4) divisible by 3?",
   "options": [
-   "Yes, 4 is",
-   "Yes, 2 is",
-   "All of them are",
-   "No, none of them are divisible by 3"
+   "Yes, 4 leaves remainder 0 mod 3",
+   "Yes, 2 leaves remainder 0 mod 3",
+   "Yes, both 2 and 4 divide evenly",
+   "No, none are divisible by 3"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -10616,9 +10616,9 @@ export const QUESTIONS = [
   "q": "What is 13 + 15 + 17?",
   "options": [
    "45",
-   "44",
-   "46",
-   "42"
+   "35",
+   "43",
+   "47"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -10802,12 +10802,12 @@ export const QUESTIONS = [
   "lv": 38,
   "q": "Choose the correct option: \"The ___ CEO’s decision to ___ the merger was praised ___ every stakeholder in ___ organization.\"",
   "options": [
-   "imminent, expedite, by, the",
-   "eminent, expedite, with, an",
-   "imminent, impede, by, the",
-   "eminent, expedite, by, the"
+   "eminent, expedite, by, the",
+   "imminent, expedite, with, the",
+   "eminent, impede, with, an",
+   "imminent, impede, by, an"
   ],
-  "a": 3,
+  "a": 0,
   "type": "ENGLISH",
   "topic": "English",
   "q_type": "main",
@@ -10888,8 +10888,8 @@ export const QUESTIONS = [
   "q": "A man invests ₹24,000 across three schemes A, B, and C offering 6%, 8%, and 10% simple interest per annum respectively. The amount invested in C is twice that in A, and his total annual interest is ₹2,000. How much did he invest in scheme B?",
   "options": [
    "₹12,000",
-   "₹6,000",
    "₹10,000",
+   "₹11,000",
    "₹8,000"
   ],
   "a": 0,
@@ -10921,10 +10921,10 @@ export const QUESTIONS = [
   "lv": 38,
   "q": "Write the annual interest equation: 0.06x + 0.08(24,000 − 3x) + 0.10(2x) = 2,000. Simplifying 0.06x + 1,920 − 0.24x + 0.20x = 2,000 gives 0.02x =?",
   "options": [
-   "₹160",
-   "₹40",
+   "₹90",
+   "₹70",
    "₹80",
-   "₹120"
+   "₹85"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -10939,8 +10939,8 @@ export const QUESTIONS = [
   "q": "From 0.02x = 80, we get x = ₹4,000 (in A) and 2x = ₹8,000 (in C). Subtracting 4,000 + 8,000 from ₹24,000 gives B’s investment of?",
   "options": [
    "₹10,000",
-   "₹6,000",
-   "₹14,000",
+   "₹11,000",
+   "₹13,000",
    "₹12,000"
   ],
   "a": 3,
@@ -10974,8 +10974,8 @@ export const QUESTIONS = [
   "options": [
    "12",
    "18",
-   "6",
-   "15"
+   "14",
+   "22"
   ],
   "a": 0,
   "type": "C",
@@ -11024,8 +11024,8 @@ export const QUESTIONS = [
   "q": "Combining the positive contributions (+18) and negative contributions (−6) gives res =?",
   "options": [
    "24",
-   "6",
-   "9",
+   "14",
+   "8",
    "12"
   ],
   "a": 3,
@@ -11074,10 +11074,10 @@ export const QUESTIONS = [
   "lv": 39,
   "q": "Test p = 2: 2² + 2 = 6 (composite). Test p = 3: 3² + 2 = 11 (prime!). What happens for EVERY prime p > 3 when divided by 3?",
   "options": [
-   "p is divisible by 3",
-   "p leaves remainder 1 or 2 (i.e., p ≡ ±1 mod 3)",
-   "p leaves remainder 0",
-   "p is even"
+   "p divides cleanly by 3",
+   "p ≡ ±1 (mod 3)",
+   "p leaves remainder 2 always",
+   "p ≡ 0 (mod 3)"
   ],
   "a": 1,
   "type": "MATH",
@@ -11143,9 +11143,9 @@ export const QUESTIONS = [
   "q": "100 people stand in a circle numbered 1 to 100. Person 1 holds a sword, eliminates Person 2, and passes the sword to Person 3 (who eliminates Person 4, and so on around the circle until only one person survives). Which numbered person is the last survivor?",
   "options": [
    "73",
-   "1",
-   "99",
-   "51"
+   "71",
+   "83",
+   "63"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -11160,9 +11160,9 @@ export const QUESTIONS = [
   "q": "In the Josephus problem, whenever the number of people N is an exact power of 2 (N = 2^m), who always survives?",
   "options": [
    "Person N",
-   "Person 1 (the starter)",
+   "Person 1",
    "Person 2",
-   "Person N/2"
+   "Person N - 1"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -11177,9 +11177,9 @@ export const QUESTIONS = [
   "q": "Write N = 100 as 2^m + L, where 2^m is the largest power of 2 less than or equal to 100 (64 + L). What is L?",
   "options": [
    "32",
-   "64",
+   "26",
    "36",
-   "18"
+   "16"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -11193,9 +11193,9 @@ export const QUESTIONS = [
   "lv": 39,
   "q": "After L = 36 people are eliminated, 64 people remain (a power of 2!), and the sword is held by the (2L + 1)-th person. Calculate 2(36) + 1:",
   "options": [
-   "72",
    "71",
-   "37",
+   "75",
+   "63",
    "73"
   ],
   "a": 3,
@@ -11210,10 +11210,10 @@ export const QUESTIONS = [
   "lv": 39,
   "q": "Why are all even-numbered people eliminated during the very first pass around the circle?",
   "options": [
-   "Person 1 starts and eliminates every 2nd person (2, 4, 6, ..., 100)",
-   "Even numbers are unlucky",
-   "Person 100 skips Person 1",
-   "The circle shrinks by 3 each time"
+   "Person 1 starts and eliminates every 2nd index",
+   "Person 2 skips odd indices during second round",
+   "Elimination steps alternate by +2 and +3 each lap",
+   "Even indices always sit beside eliminated neighbors"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -11278,9 +11278,9 @@ export const QUESTIONS = [
   "lv": 40,
   "q": "Since each jar is chosen with probability 1/2, the total probability of drawing white is (1/2)(1) + (1/2)(49/99) = 148/198. What is 148 ÷ 198 rounded to two decimal places?",
   "options": [
-   "0.50",
-   "0.67",
-   "0.85",
+   "0.73",
+   "0.74",
+   "0.76",
    "0.75"
   ],
   "a": 3,
@@ -11313,9 +11313,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"The auditor’s ___ inspection revealed a ___ discrepancy ___ the ledgers that had escaped notice for ___ year.\"",
   "options": [
    "thorough, flagrant, between, a",
-   "through, fragrant, among, an",
-   "thorough, fragrant, between, a",
-   "through, flagrant, into, the"
+   "through, flagrant, among, a",
+   "thorough, fragrant, among, an",
+   "through, fragrant, between, an"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -11380,10 +11380,10 @@ export const QUESTIONS = [
   "lv": 40,
   "q": "Why do we write \"a year\" instead of \"an year\"?",
   "options": [
-   "\"Year\" begins with a consonant /j/ (\"y\") sound",
-   "\"Year\" is a proper noun",
-   "\"Year\" is plural",
-   "\"Year\" ends in a consonant"
+   "It starts with consonant /j/ glide",
+   "It begins with an aspirated vowel",
+   "It qualifies as a countable unit",
+   "It ends in an unvoiced consonant"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -11399,8 +11399,8 @@ export const QUESTIONS = [
   "options": [
    "3531",
    "1011",
-   "1515",
-   "2019"
+   "3027",
+   "6051"
   ],
   "a": 0,
   "type": "MATH",
@@ -11416,8 +11416,8 @@ export const QUESTIONS = [
   "options": [
    "252",
    "504",
-   "1008",
-   "336"
+   "756",
+   "604"
   ],
   "a": 1,
   "type": "MATH",
@@ -11431,8 +11431,8 @@ export const QUESTIONS = [
   "lv": 40,
   "q": "Any number leaving remainder 3 when divided by 6, 7, 8, 9, and 12 has the form 504k + 3. Testing k = 1 gives 507 (507 ÷ 11 = 46 rem 1). What is 504k + 3 when k = 2?",
   "options": [
-   "1008",
-   "1005",
+   "1001",
+   "1021",
    "1011",
    "1014"
   ],
@@ -11636,9 +11636,9 @@ export const QUESTIONS = [
   "q": "To prevent an infinite loop when a = 4 is even, which variable must be incremented in the even branch?",
   "options": [
    "a",
+   "b",
    "c",
-   "printf",
-   "main"
+   "i"
   ],
   "a": 0,
   "type": "C",
@@ -11806,9 +11806,9 @@ export const QUESTIONS = [
   "q": "What does \"deleterious\" mean?",
   "options": [
    "Causing harm or damage",
-   "Delicious to eat",
-   "Easily deleted",
-   "Extremely loud"
+   "Offering comfort or relief",
+   "Lacking color or vitality",
+   "Remaining brief or fleeting"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -11856,8 +11856,8 @@ export const QUESTIONS = [
   "lv": 42,
   "q": "After 27 full days and nights, how high up the well is the snail?",
   "options": [
-   "30 feet",
    "28 feet",
+   "26 feet",
    "27 feet",
    "29 feet"
   ],
@@ -11873,10 +11873,10 @@ export const QUESTIONS = [
   "lv": 42,
   "q": "On the morning of Day 28, starting at 27 feet, the snail climbs 3 feet during the day and reaches 30 feet (the top). Does it slide back that night?",
   "options": [
-   "Yes, to 28 feet",
-   "Yes, to 29 feet",
-   "Only if it rains",
-   "No, it has already exited the well"
+   "Yes, it slides down to 28 feet",
+   "Yes, it rests at 29 feet at dusk",
+   "Yes, it loses 1 foot after reaching",
+   "No, it already exited at 30 feet"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -11893,7 +11893,7 @@ export const QUESTIONS = [
    "30",
    "29",
    "31",
-   "24"
+   "28"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -11908,9 +11908,9 @@ export const QUESTIONS = [
   "q": "If x = 3 + 2√2, what is the value of (x² + 1/x²)?",
   "options": [
    "34",
-   "36",
    "32",
-   "18"
+   "36",
+   "24"
   ],
   "a": 0,
   "type": "MATH",
@@ -11960,7 +11960,7 @@ export const QUESTIONS = [
   "options": [
    "38",
    "36",
-   "10",
+   "24",
    "34"
   ],
   "a": 3,
@@ -12009,10 +12009,10 @@ export const QUESTIONS = [
   "lv": 42,
   "q": "Calculate the simple interest on ₹10,000 at 12% per annum for 3 years: (10,000 × 12 × 3) / 100 =?",
   "options": [
-   "₹1,200",
+   "₹3,200",
    "₹3,600",
-   "₹2,400",
-   "₹4,800"
+   "₹3,900",
+   "₹3,400"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -12061,9 +12061,9 @@ export const QUESTIONS = [
   "q": "What is 15% of 10,000?",
   "options": [
    "1,500",
-   "150",
-   "15,000",
-   "1,050"
+   "1,250",
+   "1,650",
+   "1,400"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -12095,9 +12095,9 @@ export const QUESTIONS = [
   "q": "Since \"Some planets are stars\" and \"All stars are galaxies\", those planets that are stars must also be?",
   "options": [
    "Comets",
-   "Galaxies (Conclusion I follows)",
-   "Outside galaxies",
-   "Black holes"
+   "Galaxies",
+   "Non-stars",
+   "Asteroids"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -12111,9 +12111,9 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "Since \"All stars are galaxies\" and \"No galaxy is a comet\", can any star be a comet?",
   "options": [
-   "Yes, some",
-   "Yes, all",
-   "No (Conclusion II follows)",
+   "Yes, some stars are comets",
+   "Yes, if planets are comets",
+   "No, zero stars can be comets",
    "Cannot be determined"
   ],
   "a": 2,
@@ -12128,10 +12128,10 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "Does the premise \"No galaxy is a comet\" prevent comets from overlapping with the non-galaxy part of planets, or does it guarantee that comets overlap with planets?",
   "options": [
-   "It guarantees overlap",
-   "It forbids overlap",
-   "It makes all planets comets",
-   "It gives no definite overlap, so Conclusion III does not follow"
+   "It forces planets to overlap comets",
+   "It forbids planets from being comets",
+   "It forces all comets to be galaxies",
+   "It leaves overlap undetermined"
   ],
   "a": 3,
   "type": "LOGIC",
@@ -12230,10 +12230,10 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "Why was (a++ > b) false in Iteration 2 even though a became 5?",
   "options": [
-   "Post-increment a++ compares the OLD value (4) before incrementing to 5",
-   "Pre-increment is used",
-   "b was incremented before the comparison",
-   "The loop ran only twice"
+   "Post-increment a++ compares old value 4",
+   "Post-increment a++ compares new value 5",
+   "Pre-decrement --b modifies a alongside b",
+   "Ternary condition evaluates right to left"
   ],
   "a": 0,
   "type": "C",
@@ -12248,9 +12248,9 @@ export const QUESTIONS = [
   "q": "You have two non-uniform fuses that each take 60 minutes to burn completely, and a lighter. You want to measure 15 minutes. You light Fuse 1 at BOTH ends and Fuse 2 at ONE end simultaneously. As soon as Fuse 1 finishes burning, you light the OTHER end of Fuse 2. How long does Fuse 2 take to finish burning AFTER Fuse 1 burns out?",
   "options": [
    "15 minutes",
-   "30 minutes",
-   "45 minutes",
-   "20 minutes"
+   "20 minutes",
+   "25 minutes",
+   "30 minutes"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -12264,9 +12264,9 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "How long does Fuse 1 (lit at both ends) take to burn out completely?",
   "options": [
-   "60 minutes",
+   "20 minutes",
    "30 minutes",
-   "15 minutes",
+   "40 minutes",
    "45 minutes"
   ],
   "a": 1,
@@ -12282,9 +12282,9 @@ export const QUESTIONS = [
   "q": "At the exact moment Fuse 1 finishes (t = 30 min), Fuse 2 has been burning from one end for 30 minutes. How much burning time remains in Fuse 2?",
   "options": [
    "15 minutes",
-   "45 minutes",
+   "20 minutes",
    "30 minutes",
-   "60 minutes"
+   "45 minutes"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -12298,9 +12298,9 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "When you immediately light the second end of Fuse 2, two flames burn the remaining 30-minute segment from opposite ends, cutting the remaining time in half to?",
   "options": [
-   "30 minutes",
    "10 minutes",
    "20 minutes",
+   "25 minutes",
    "15 minutes"
   ],
   "a": 3,
@@ -12316,9 +12316,9 @@ export const QUESTIONS = [
   "q": "What is 30 ÷ 2?",
   "options": [
    "15",
-   "10",
-   "20",
-   "25"
+   "12",
+   "18",
+   "20"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -12333,9 +12333,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"The diplomat’s ___ remark was meant to ___ tension, though it bordered ___ ___ outright insult.\"",
   "options": [
    "conciliatory, defuse, on, an",
-   "conciliatory, diffuse, on, a",
    "consolatory, defuse, at, an",
-   "conciliatory, diffuse, in, an"
+   "conciliatory, diffuse, at, a",
+   "consolatory, diffuse, on, a"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -12400,10 +12400,10 @@ export const QUESTIONS = [
   "lv": 43,
   "q": "A \"conciliatory\" gesture is intended to?",
   "options": [
-   "Pacify or win over someone who is angry",
-   "Start an immediate fight",
-   "Mock an opponent publicly",
-   "Delay a meeting indefinitely"
+   "Pacify or appease angry feelings",
+   "Provoke or escalate bitter rivalry",
+   "Question or audit stated motives",
+   "Adjourn or suspend open proceedings"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -12468,8 +12468,8 @@ export const QUESTIONS = [
   "lv": 44,
   "q": "Alternatively, using the algebraic rule that (aⁿ + bⁿ) is always divisible by (a + b) when n is odd, 19^37 + 23^37 is divisible by 19 + 23 =?",
   "options": [
-   "4",
    "21",
+   "32",
    "44",
    "42"
   ],
@@ -12571,9 +12571,9 @@ export const QUESTIONS = [
   "q": "Since 25 men are already working, how many EXTRA men must be hired (75 − 25)?",
   "options": [
    "50",
-   "75",
-   "25",
-   "100"
+   "45",
+   "55",
+   "60"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -12655,10 +12655,10 @@ export const QUESTIONS = [
   "lv": 44,
   "q": "Even when a while condition like (a++ < 3) evaluates to false, does the post-increment side effect still occur?",
   "options": [
-   "Yes, a is incremented before the loop exits",
-   "No, side effects are undone",
-   "Only in for loops",
-   "It causes a compile error"
+   "Yes, side effects still run before exit",
+   "No, false guard suppresses post-increment",
+   "Only when body has no continue statement",
+   "Only inside do-while loop conditions"
   ],
   "a": 0,
   "type": "C",
@@ -12690,9 +12690,9 @@ export const QUESTIONS = [
   "q": "Look at X’s first statement: \"I am a Liar.\" Can a Truth-teller say this? No. Can a Liar say this? No (it would be true!). Therefore, X MUST be an?",
   "options": [
    "Truth-teller",
-   "Alternator (making Statement 1 false and Statement 2 true)",
+   "Alternator",
    "Liar",
-   "Impossible person"
+   "Either Truth-teller or Liar"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -12707,9 +12707,9 @@ export const QUESTIONS = [
   "q": "Since X is an Alternator and X’s first statement (\"I am a Liar\") is FALSE, X’s second statement (\"Y is a Truth-teller\") MUST be?",
   "options": [
    "False",
-   "Unknown",
+   "Unverifiable",
    "True",
-   "Also a lie"
+   "Contradictory"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -12774,10 +12774,10 @@ export const QUESTIONS = [
   "lv": 45,
   "q": "Someone who maintains \"equanimity\" during a crisis displays?",
   "options": [
-   "Hysterical fear",
-   "Mental calmness, composure, and evenness of temper",
-   "Reckless aggression",
-   "Total indifference to duty"
+   "Acute panic during sudden danger",
+   "Calm composure amid severe stress",
+   "Stubborn pride during negotiation",
+   "Total apathy toward looming duty"
   ],
   "a": 1,
   "type": "ENGLISH",
@@ -12842,10 +12842,10 @@ export const QUESTIONS = [
   "lv": 45,
   "q": "A man lives on the 20th floor of an apartment building. Every morning he takes the elevator all the way down to the lobby. When he returns in the evening, he takes the elevator to the 12th floor and walks up the stairs for the remaining 8 floors—EXCEPT on rainy days, when he takes the elevator all the way to the 20th floor. Why?",
   "options": [
-   "He is too short to reach the button for the 20th floor unless he has his umbrella",
-   "The elevator breaks down every evening after 6 PM",
-   "He wants daily exercise only when it is sunny",
-   "The 20th floor button is locked when dry"
+   "He cannot reach buttons above the 12th without his umbrella",
+   "Building policy locks upper floors unless keys detect rain",
+   "Evening maintenance limits elevators past the 12th floor",
+   "He prefers climbing 8 flights whenever weather stays dry"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -12859,12 +12859,12 @@ export const QUESTIONS = [
   "lv": 45,
   "q": "Why can the man easily press the Lobby (Ground floor) button every morning without needing any tool?",
   "options": [
-   "The Lobby button is near the bottom of the elevator panel",
-   "Someone else always presses it for him",
-   "The elevator goes down automatically",
-   "He jumps to reach it"
+   "The Lobby button sits near the bottom of the panel",
+   "Another resident always rides down with him mornings",
+   "Downward express trips stop automatically at lobby level",
+   "Evening security disables lower panel buttons past 6 PM"
   ],
-  "a": 1,
+  "a": 0,
   "type": "BRAIN_TEASER",
   "topic": "Brain Teaser",
   "q_type": "sub",
@@ -12908,12 +12908,12 @@ export const QUESTIONS = [
  {
   "id": "L50C4-S4",
   "lv": 45,
-  "q": "Is this a classic lateral-thinking puzzle where physical stature explains an apparent contradiction?",
+  "q": "How many extra floors above his bare-hand reach (12th floor) must the man press with his umbrella to reach the 20th floor?",
   "options": [
-   "Yes",
-   "No, it is a trick math question",
-   "No, the elevator is haunted",
-   "Only in leap years"
+   "8 floors",
+   "7 floors",
+   "9 floors",
+   "6 floors"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -12944,10 +12944,10 @@ export const QUESTIONS = [
   "lv": 45,
   "q": "Because every label is wrong, what can the box labelled \"Apples & Oranges\" actually contain?",
   "options": [
-   "Both apples and oranges",
-   "Either ONLY apples or ONLY oranges",
-   "Only empty space",
-   "Bananas"
+   "Both apples and oranges mixed together",
+   "Either exclusively apples or exclusively oranges",
+   "An empty container lacking labeled fruit",
+   "Two apples and one single orange inside"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -12978,10 +12978,10 @@ export const QUESTIONS = [
   "lv": 45,
   "q": "Why does picking from the box labelled \"Apples\" NOT guarantee a unique solution?",
   "options": [
-   "It is locked",
-   "It always contains a mix",
-   "It contains no fruit",
-   "If you pull out an Orange, that box could be either \"Oranges\" OR \"Apples & Oranges\""
+   "Every mislabelled box must always hold mixed fruit",
+   "An Apple draw proves it holds Apples & Oranges only",
+   "Neither box can contain single-fruit contents safely",
+   "Drawing an Orange leaves Oranges or Mixed ambiguous"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -13013,9 +13013,9 @@ export const QUESTIONS = [
   "q": "Choose the correct option: \"___ Nile flows through ___ arid region, yet ___ ancient Egyptians found it ___ to their survival.\"",
   "options": [
    "The, an, the, integral",
-   "A, an, no article, integral",
-   "The, a, the, integrate",
-   "No article, an, the, integer"
+   "No article, an, no article, integrate",
+   "The, a, no article, integral",
+   "No article, a, the, integrate"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -13080,10 +13080,10 @@ export const QUESTIONS = [
   "lv": 46,
   "q": "Why is \"an\" used before \"arid region\"?",
   "options": [
-   "\"Arid\" begins with a vowel sound",
-   "\"Region\" is singular",
-   "\"Arid\" is a noun",
-   "\"Region\" starts with R"
+   "Its initial sound is an open vowel",
+   "Its paired noun stays singular here",
+   "Its stressed syllable hits the end",
+   "Its following modifier begins with R"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -13183,9 +13183,9 @@ export const QUESTIONS = [
   "q": "A person borrows ₹16,000 at 10% per annum simple interest for 2 years and immediately lends the entire sum to another person at 14.5% per annum simple interest for 2 years. What is his net gain in the transaction?",
   "options": [
    "₹1,440",
-   "₹720",
-   "₹2,880",
-   "₹1,200"
+   "₹1,540",
+   "₹1,340",
+   "₹1,280"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -13335,10 +13335,10 @@ export const QUESTIONS = [
   "lv": 47,
   "q": "What does (a & 1) check for any positive integer a in C?",
   "options": [
-   "Whether a is odd (lowest bit is 1)",
-   "Whether a is even",
-   "Whether a is zero",
-   "Whether a is negative"
+   "Whether integer a is odd",
+   "Whether integer a is even",
+   "Whether integer a is signed",
+   "Whether integer a is power of two"
   ],
   "a": 0,
   "type": "C",
@@ -13353,9 +13353,9 @@ export const QUESTIONS = [
   "q": "In a queue of people, Meera is 17th from the front and Arjun is 24th from the back. There are 7 people standing between Meera and Arjun. What is the MINIMUM possible number of people in the queue?",
   "options": [
    "32",
-   "48",
    "34",
-   "41"
+   "31",
+   "42"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -13386,10 +13386,10 @@ export const QUESTIONS = [
   "lv": 47,
   "q": "Why do we subtract (n + 2) in the overlapping case?",
   "options": [
-   "To remove empty seats",
-   "Because 2 people leave the line",
-   "Because the n middle people plus Meera and Arjun themselves are counted twice",
-   "Because front and back are swapped"
+   "Because the n people stand outside the pair",
+   "Because 2 boundary people are excluded once",
+   "Because both people and n middle are double-counted",
+   "Because counting swaps front rank with back rank"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -13404,7 +13404,7 @@ export const QUESTIONS = [
   "q": "Substitute Front = 17, Back = 24, and n = 7 into (17 + 24 − 7 − 2):",
   "options": [
    "34",
-   "48",
+   "42",
    "33",
    "32"
   ],
@@ -13421,9 +13421,9 @@ export const QUESTIONS = [
   "q": "What would the MAXIMUM number of people be (non-overlapping case: 17 + 24 + 7)?",
   "options": [
    "48",
-   "32",
+   "38",
    "41",
-   "46"
+   "50"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -13541,8 +13541,8 @@ export const QUESTIONS = [
   "options": [
    "180",
    "360",
-   "720",
-   "120"
+   "420",
+   "300"
   ],
   "a": 1,
   "type": "MATH",
@@ -13557,9 +13557,9 @@ export const QUESTIONS = [
   "q": "Divide the largest 4-digit number (9999) by 360: 9999 = 360 × 27 + ?",
   "options": [
    "359",
-   "99",
+   "189",
    "279",
-   "180"
+   "269"
   ],
   "a": 2,
   "type": "MATH",
@@ -13608,9 +13608,9 @@ export const QUESTIONS = [
   "q": "Two trains on the same track are 120 km apart and head directly toward each other, each traveling at 30 km/h. At the exact moment they start, a super-fly on the nose of Train A flies toward Train B at 90 km/h; upon touching Train B, it instantaneously reverses and flies back to Train A, repeating this back-and-forth until the trains collide. What total distance does the fly travel?",
   "options": [
    "180 km",
-   "120 km",
-   "240 km",
-   "90 km"
+   "150 km",
+   "160 km",
+   "240 km"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -13658,9 +13658,9 @@ export const QUESTIONS = [
   "lv": 48,
   "q": "Since the fly flies continuously at a constant speed of 90 km/h for the entire 2 hours before the crash, what is its total distance (Speed × Time)?",
   "options": [
-   "90 km",
    "120 km",
-   "270 km",
+   "150 km",
+   "240 km",
    "180 km"
   ],
   "a": 3,
@@ -13675,10 +13675,10 @@ export const QUESTIONS = [
   "lv": 48,
   "q": "Why do you NOT need to sum the infinite series of individual zig-zag legs?",
   "options": [
-   "Time of flight is fixed by the trains, and Distance = Speed × Time",
-   "The fly stops after 3 trips",
-   "The trains slow down",
-   "Speed is zero"
+   "Flight time is fixed by trains, so Distance = Speed × Time",
+   "Each alternating leg halves cleanly to double total time",
+   "Closing speed cancels directional reversals across legs",
+   "Initial acceleration balances deceleration on reversal"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -13711,7 +13711,7 @@ export const QUESTIONS = [
   "options": [
    "30%",
    "28%",
-   "25%",
+   "18%",
    "32%"
   ],
   "a": 1,
@@ -13778,8 +13778,8 @@ export const QUESTIONS = [
   "q": "What is the output?\r\nint i = 0, x = 0;\r\nfor (i = 1; i <= 4; i++) {\r\n    switch (i) {\r\n        case 1: x += 1;\r\n        case 2: x += 2; break;\r\n        case 3: x += 3;\r\n        default: x += 4;\r\n    }\r\n}\r\nprintf(\"%d\", x);",
   "options": [
    "16",
-   "10",
    "12",
+   "14",
    "20"
   ],
   "a": 0,
@@ -13845,10 +13845,10 @@ export const QUESTIONS = [
   "lv": 48,
   "q": "In C, what happens when a matched switch case does not end with a break statement?",
   "options": [
-   "Execution continues sequentially into the next case label",
-   "The program crashes",
-   "The loop exits immediately",
-   "The switch restarts from the top"
+   "Control falls into subsequent cases",
+   "Control exits the switch immediately",
+   "Control loops back to matched case",
+   "Control jumps directly to default"
   ],
   "a": 0,
   "type": "C",
@@ -13879,10 +13879,10 @@ export const QUESTIONS = [
   "lv": 49,
   "q": "Consider the lawyers who are also doctors (\"Some lawyers are doctors\"). Since NO doctor is an engineer, can those lawyers be engineers?",
   "options": [
-   "Yes",
-   "No, so Conclusion I definitely follows",
-   "Only if they are judges",
-   "Cannot be determined"
+   "Yes, some of them are engineers",
+   "No, none of them are engineers",
+   "Only if those lawyers are judges",
+   "Cannot be determined from premises"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -13896,10 +13896,10 @@ export const QUESTIONS = [
   "lv": 49,
   "q": "Does the premise \"All judges are lawyers\" and \"No doctor is an engineer\" prevent a judge from being an engineer?",
   "options": [
-   "Yes, judges cannot be engineers",
-   "Yes, all judges are doctors",
-   "No, judges can overlap with engineers without touching doctors",
-   "Only in court"
+   "Yes, since judges sit inside lawyers",
+   "Yes, because doctors exclude judges",
+   "No, judges can overlap with engineers",
+   "Only when some engineers are doctors"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -13984,7 +13984,7 @@ export const QUESTIONS = [
    "27",
    "29",
    "28",
-   "26"
+   "18"
   ],
   "a": 2,
   "type": "MATH",
@@ -14017,8 +14017,8 @@ export const QUESTIONS = [
   "options": [
    "343",
    "243",
-   "49",
-   "512"
+   "333",
+   "353"
   ],
   "a": 0,
   "type": "MATH",
@@ -14034,8 +14034,8 @@ export const QUESTIONS = [
   "options": [
    "allude, impugn, precipitate",
    "elude, impugn, participate",
-   "allude, impute, precipitate",
-   "illude, impugn, precipitate"
+   "allude, impute, participate",
+   "elude, impute, precipitate"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -14203,9 +14203,9 @@ export const QUESTIONS = [
   "q": "The average age of a husband, wife, and their child 3 years ago was 27 years, and that of the wife and the child 5 years ago was 20 years. What is the present age of the husband?",
   "options": [
    "40 years",
-   "35 years",
+   "38 years",
    "42 years",
-   "38 years"
+   "50 years"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -14219,10 +14219,10 @@ export const QUESTIONS = [
   "lv": 50,
   "q": "3 years ago, the sum of the ages of husband, wife, and child was 27 × 3 = 81 years. Adding 3 years for each of the 3 people gives their PRESENT combined age of?",
   "options": [
-   "84 years",
-   "90 years",
    "87 years",
-   "93 years"
+   "90 years",
+   "84 years",
+   "80 years"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -14253,9 +14253,9 @@ export const QUESTIONS = [
   "lv": 50,
   "q": "Subtracting the present combined age of wife and child (50) from the present combined age of all three (90) gives the husband’s present age:",
   "options": [
-   "35 years",
-   "45 years",
    "38 years",
+   "42 years",
+   "50 years",
    "40 years"
   ],
   "a": 3,
@@ -14304,10 +14304,10 @@ export const QUESTIONS = [
   "lv": 50,
   "q": "What famous mathematical sequence do the values of a and b generate across iterations?",
   "options": [
-   "Prime numbers",
-   "Fibonacci sequence (1, 1, 2, 3, 5, 8, 13...)",
-   "Factorials",
-   "Powers of 2"
+   "Prime number sequence",
+   "Fibonacci number sequence",
+   "Factorial sequence",
+   "Catalan number sequence"
   ],
   "a": 1,
   "type": "C",
@@ -14373,8 +14373,8 @@ export const QUESTIONS = [
   "q": "In a certain code language, \"BRAVE\" is written as \"25-9-26-5-22\" and \"STRONG\" is written as \"8-7-9-12-13-20\". Following this reverse alphabetical position rule (Z = 1, Y = 2, ..., A = 26), what is the sum of the coded numbers for the word \"LOGIC\"?",
   "options": [
    "89",
-   "46",
-   "92",
+   "79",
+   "99",
    "84"
   ],
   "a": 0,
@@ -14407,9 +14407,9 @@ export const QUESTIONS = [
   "q": "What is the sum of the forward positions of \"LOGIC\" (12 + 15 + 7 + 9 + 3)?",
   "options": [
    "44",
-   "48",
+   "56",
    "46",
-   "50"
+   "36"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -14644,10 +14644,10 @@ export const QUESTIONS = [
   "lv": 51,
   "q": "Prisoner 10 (at the very back) can see 9 hats ahead, so at least one color (Black or White) appears an ODD number of times. Prisoner 10 agrees to say \"Black\" if they see an odd number of black hats ahead, and \"White\" if even. What is Prisoner 10’s own survival probability?",
   "options": [
-   "100% guaranteed",
-   "50% (they sacrifice their certainty to pass parity info)",
-   "0%",
-   "90%"
+   "100%",
+   "50%",
+   "25%",
+   "10%"
   ],
   "a": 1,
   "type": "BRAIN_TEASER",
@@ -14731,8 +14731,8 @@ export const QUESTIONS = [
   "options": [
    "1800",
    "3600",
-   "7200",
-   "900"
+   "4200",
+   "3000"
   ],
   "a": 1,
   "type": "MATH",
@@ -14798,9 +14798,9 @@ export const QUESTIONS = [
   "q": "Two pipes A and B can fill a cistern in 20 minutes and 30 minutes respectively, while a third pipe C can empty the full cistern in 15 minutes. If A, B, and C are opened sequentially for 1 minute each in a repeating cycle (A in Min 1, B in Min 2, C in Min 3), in how many minutes will the cistern be completely filled for the first time?",
   "options": [
    "167 minutes",
-   "180 minutes",
    "165 minutes",
-   "168 minutes"
+   "168 minutes",
+   "177 minutes"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -14831,10 +14831,10 @@ export const QUESTIONS = [
   "lv": 52,
   "q": "Since A and B together add +5 units before C drains, save 5 units for the final two minutes of A and B: how many units must be filled via complete 3-minute cycles first?",
   "options": [
-   "60 units",
-   "50 units",
+   "54 units",
+   "56 units",
    "55 units",
-   "56 units"
+   "45 units"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -14850,7 +14850,7 @@ export const QUESTIONS = [
   "options": [
    "166",
    "168",
-   "170",
+   "157",
    "167"
   ],
   "a": 3,
@@ -14884,8 +14884,8 @@ export const QUESTIONS = [
   "options": [
    "incisive, pertinent, accede, the",
    "indecisive, pertinent, exceed, a",
-   "incisive, impertinent, accede, the",
-   "incisive, pertinent, exceed, the"
+   "incisive, impertinent, exceed, the",
+   "indecisive, impertinent, accede, a"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -14950,10 +14950,10 @@ export const QUESTIONS = [
   "lv": 52,
   "q": "Why is \"the\" used before \"board\" in \"annoyed ___ board\"?",
   "options": [
-   "It refers to a specific governing committee",
-   "\"Board\" starts with a vowel",
-   "\"Board\" is plural",
-   "It is a proper name"
+   "It denotes a known specific committee",
+   "It opens with a voiced consonant cluster",
+   "It functions strictly as plural collective",
+   "It substitutes for a named title noun"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -15069,10 +15069,10 @@ export const QUESTIONS = [
   "lv": 53,
   "q": "In the Gregorian calendar, a century year (ending in 00) is a leap year ONLY if it is divisible by?",
   "options": [
-   "4",
-   "400",
    "100",
-   "200"
+   "400",
+   "200",
+   "800"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -15087,7 +15087,7 @@ export const QUESTIONS = [
   "q": "Between Jan 1, 2001 and Jan 1, 2101 (100 years), 2100 is NOT a leap year. Thus, there are 24 leap years and 76 ordinary years. Total odd days = (24 × 2) + (76 × 1) =?",
   "options": [
    "125",
-   "100",
+   "114",
    "124",
    "126"
   ],
@@ -15222,10 +15222,10 @@ export const QUESTIONS = [
   "lv": 53,
   "q": "A king locks 100 prisoners in 100 cells, and a guard walks past 100 times toggling locks: on Pass 1 he toggles every lock, on Pass 2 every 2nd lock, ..., on Pass 100 every 100th lock. If all locks start LOCKED, which specific numbered cells end up UNLOCKED?",
   "options": [
-   "Cells numbered 1, 4, 9, 16, 25, 36, 49, 64, 81, 100",
-   "All even-numbered cells",
-   "All prime-numbered cells",
-   "Only Cell 1 and Cell 100"
+   "Cells 1, 4, 9, 16, 25, 36, 49, 64, 81, 100",
+   "Cells whose indices have strictly even divisors",
+   "All odd prime-numbered cells up to Cell 97",
+   "Cells divisible by 4 plus prime square cells"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -15291,9 +15291,9 @@ export const QUESTIONS = [
   "q": "What is 9 squared (9²)?",
   "options": [
    "81",
-   "18",
-   "72",
-   "99"
+   "71",
+   "91",
+   "72"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -15308,9 +15308,9 @@ export const QUESTIONS = [
   "q": "A shopkeeper buys two laptops for a combined cost of ₹75,000. He sells the first at a 20% profit and the second at a 10% loss, making an overall profit of 2% on the whole transaction. What was the cost price of the first laptop?",
   "options": [
    "₹30,000",
-   "₹45,000",
-   "₹35,000",
-   "₹40,000"
+   "₹33,000",
+   "₹32,000",
+   "₹27,000"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -15358,8 +15358,8 @@ export const QUESTIONS = [
   "lv": 54,
   "q": "Dividing the total cost ₹75,000 in the ratio 2 : 3 (5 parts total), what is Laptop 1’s cost (2/5 × 75,000)?",
   "options": [
-   "₹45,000",
-   "₹25,000",
+   "₹33,000",
+   "₹27,000",
    "₹35,000",
    "₹30,000"
   ],
@@ -15460,10 +15460,10 @@ export const QUESTIONS = [
   "lv": 54,
   "q": "Which word is an antonym of \"truculent\"?",
   "options": [
-   "Peaceable (docile)",
+   "Peaceable",
    "Pugnacious",
    "Combative",
-   "Hostile"
+   "Bellicose"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -15478,8 +15478,8 @@ export const QUESTIONS = [
   "q": "What is the output?\r\nint x = 0x1A, y = 012, z = 10;\r\nprintf(\"%d\", (x > y) ? (x - y + z) : (y - x + z));",
   "options": [
    "26",
-   "14",
-   "20",
+   "24",
+   "28",
    "16"
   ],
   "a": 0,
@@ -15496,7 +15496,7 @@ export const QUESTIONS = [
   "options": [
    "16",
    "26",
-   "11",
+   "36",
    "20"
   ],
   "a": 1,
@@ -15530,7 +15530,7 @@ export const QUESTIONS = [
   "options": [
    "16",
    "36",
-   "20",
+   "24",
    "26"
   ],
   "a": 3,
@@ -15633,7 +15633,7 @@ export const QUESTIONS = [
    "Positive",
    "Negative",
    "Zero",
-   "Imaginary"
+   "Undefined"
   ],
   "a": 0,
   "type": "MATH",
@@ -15647,10 +15647,10 @@ export const QUESTIONS = [
   "lv": 55,
   "q": "Three friends check into a hotel room that costs ₹30, so each pays ₹10. Later, the manager realizes the room only costs ₹25 and gives ₹5 to the bellboy to return. The bellboy keeps ₹2 for himself and gives ₹1 back to each of the three friends. Now each friend paid ₹9 (total ₹27), plus the bellboy’s ₹2 makes ₹29. Where did the missing ₹1 go?",
   "options": [
-   "Nowhere—the ₹2 kept by the bellboy is already inside the ₹27 paid, so you should subtract ₹2 (27 − 2 = 25), not add it",
-   "The manager kept ₹1 as a hidden tax",
-   "It was lost in rounding",
-   "Each friend actually paid ₹9.33"
+   "The bellboy’s ₹2 is inside the ₹27 paid, so subtract ₹2 to get ₹25",
+   "Rounding the ₹25 room cost among three guests drops ₹1 per share",
+   "Subtracting ₹3 refunded from ₹29 adds up to the wrong ₹26 baseline",
+   "Each guest effectively paid ₹9.33 rather than ₹9 toward the room fee"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -15681,10 +15681,10 @@ export const QUESTIONS = [
   "lv": 55,
   "q": "Where did that ₹27 go? ₹25 went to the hotel manager, and the remaining ₹2 went to?",
   "options": [
-   "The three friends",
-   "The taxi driver",
-   "The bellboy",
-   "Nobody"
+   "The three guests equally",
+   "A service tax surcharge",
+   "The bellboy himself",
+   "The hotel manager"
   ],
   "a": 2,
   "type": "BRAIN_TEASER",
@@ -15715,10 +15715,10 @@ export const QUESTIONS = [
   "lv": 55,
   "q": "Why is adding ₹27 + ₹2 = ₹29 a mathematical fallacy?",
   "options": [
-   "It double-counts the bellboy’s ₹2 instead of adding the ₹3 refund",
-   "27 + 2 actually equals 30",
-   "The bellboy stole ₹3",
-   "The room cost ₹28"
+   "It double-counts the ₹2 inside ₹27 instead of adding ₹3 refund",
+   "It subtracts ₹3 twice from the original ₹30 hotel payment",
+   "It assumes ₹27 covers both room cost and ₹3 returned change",
+   "It divides ₹25 by 3 unevenly before counting the bellboy fee"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -15835,9 +15835,9 @@ export const QUESTIONS = [
   "q": "Equate total man-woman-days: 8 × (4M + 6W) = 10 × (3M + 7W), which gives 32M + 48W = 30M + 70W. Simplify to find 2M in terms of W:",
   "options": [
    "2M = 18W",
-   "2M = 22W (so 1M = 11W)",
-   "2M = 12W",
-   "2M = 20W"
+   "2M = 22W",
+   "2M = 20W",
+   "2M = 24W"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -15903,9 +15903,9 @@ export const QUESTIONS = [
   "q": "Choose the correct words: \"The historian’s ___ account was ___ of bias, offering ___ unprecedented insight ___ the ancient dynasty.\"",
   "options": [
    "objective, devoid, an, into",
-   "subjective, devoid, a, in",
-   "objective, devout, an, into",
-   "objective, devoid, the, on"
+   "subjective, devoid, a, into",
+   "objective, devout, a, onto",
+   "subjective, devout, an, onto"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -15921,8 +15921,8 @@ export const QUESTIONS = [
   "options": [
    "Devout",
    "Devoid",
-   "Avoid",
-   "Devolve"
+   "Devolve",
+   "Bereave"
   ],
   "a": 1,
   "type": "ENGLISH",
@@ -15970,10 +15970,10 @@ export const QUESTIONS = [
   "lv": 56,
   "q": "An \"objective\" account is based on facts rather than?",
   "options": [
-   "Personal feelings or opinions",
-   "Historical evidence",
-   "Verified records",
-   "Primary sources"
+   "Personal feelings or biases",
+   "Historical primary records",
+   "Verified archival evidence",
+   "Documented eye-witness logs"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -16055,10 +16055,10 @@ export const QUESTIONS = [
   "lv": 56,
   "q": "In C, does the compound assignment (b -= 1) return the new updated value of b?",
   "options": [
-   "Yes, it updates b and evaluates to the new value",
-   "No, it returns the old value",
-   "It returns void",
-   "It causes a syntax error"
+   "Yes, it mutates b and yields new value",
+   "No, it mutates b but yields old value",
+   "Only when wrapped in extra parentheses",
+   "Only when b remains positive after step"
   ],
   "a": 0,
   "type": "C",
@@ -16073,9 +16073,9 @@ export const QUESTIONS = [
   "q": "Let R be the remainder when 2^100 is divided by 7, and let S = √(196) + ∛(343). What is the value of (S ÷ R) + (R × S)?",
   "options": [
    "52.5",
-   "44",
-   "31.5",
-   "63"
+   "49.5",
+   "54.5",
+   "45.5"
   ],
   "a": 0,
   "type": "MATH",
@@ -16141,9 +16141,9 @@ export const QUESTIONS = [
   "q": "What is 7 × 7 × 7 (7³)?",
   "options": [
    "343",
-   "49",
    "243",
-   "512"
+   "353",
+   "333"
   ],
   "a": 0,
   "type": "MATH",
@@ -16294,8 +16294,8 @@ export const QUESTIONS = [
   "q": "Subtracting the failure probability (~69%) from 100% gives the collective survival probability of approximately?",
   "options": [
    "69%",
-   "50%",
-   "10%",
+   "41%",
+   "21%",
    "31%"
   ],
   "a": 3,
@@ -16310,10 +16310,10 @@ export const QUESTIONS = [
   "lv": 57,
   "q": "If every prisoner guessed 50 boxes completely at random without any strategy, the chance of all 100 succeeding would be?",
   "options": [
-   "(1/2)^100 (virtually zero)",
-   "50%",
-   "31%",
-   "1/100"
+   "(1/2)^100",
+   "(1/2)^50",
+   "1/100",
+   "1 - (1/2)^100"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -16395,10 +16395,10 @@ export const QUESTIONS = [
   "lv": 57,
   "q": "Which word is an antonym of \"obsequious\"?",
   "options": [
-   "Domineering (arrogant)",
+   "Domineering",
    "Submissive",
-   "Fawning",
-   "Sycophantic"
+   "Sycophantic",
+   "Compliant"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -16414,8 +16414,8 @@ export const QUESTIONS = [
   "options": [
    "33",
    "36",
-   "39",
-   "27"
+   "43",
+   "23"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -16429,9 +16429,9 @@ export const QUESTIONS = [
   "lv": 58,
   "q": "Check the rule (Row 1 × Row 2) − 3 on Col 1 [5, 8, 37]: what is 5 × 8?",
   "options": [
-   "37",
+   "30",
    "40",
-   "42",
+   "50",
    "35"
   ],
   "a": 1,
@@ -16447,9 +16447,9 @@ export const QUESTIONS = [
   "q": "Verify the same uniform rule (Row 1 × Row 2) − 3 on Col 2 [7, 6, 39]: what does (7 × 6) − 3 equal?",
   "options": [
    "42",
-   "36",
+   "29",
    "39",
-   "35"
+   "49"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -16463,9 +16463,9 @@ export const QUESTIONS = [
   "lv": 58,
   "q": "Apply the rule (Row 1 × Row 2) − 3 to Col 3 [9, 4, ?]: first calculate 9 × 4:",
   "options": [
-   "27",
-   "45",
-   "33",
+   "26",
+   "46",
+   "34",
    "36"
   ],
   "a": 3,
@@ -16481,9 +16481,9 @@ export const QUESTIONS = [
   "q": "What is 36 − 3?",
   "options": [
    "33",
-   "30",
+   "23",
    "39",
-   "32"
+   "31"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -16497,10 +16497,10 @@ export const QUESTIONS = [
   "lv": 58,
   "q": "You stand before two doors guarded by two brothers: one ALWAYS tells the truth, and the other ALWAYS lies (you do not know which is which). One door leads to freedom and the other to doom. You may ask ONLY ONE yes/no question to ONE guard. Which question guarantees you find the door to freedom?",
   "options": [
-   "Point to Door A and ask: \"If I asked your brother whether this door leads to freedom, what would he say?\" (Then choose Door A if he says NO, and Door B if he says YES)",
-   "Ask Guard 1: \"Are you the truth-teller?\"",
-   "Point to Door A and ask: \"Does this door lead to freedom?\"",
-   "Ask Guard 1: \"Is your brother a liar?\""
+   "Point to Door A and ask: \"What would your brother say if I asked whether this door is safe?\"",
+   "Ask Guard 1 directly: \"If I asked your brother, would he claim you always tell the truth?\"",
+   "Point to Door A and ask: \"Do you and your brother agree that this door leads to freedom?\"",
+   "Point to Door B and ask: \"Would your brother point to Door A as the true door to doom?\""
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -16548,10 +16548,10 @@ export const QUESTIONS = [
   "lv": 58,
   "q": "Because BOTH guards give the exact opposite of the truth (\"No\" when Door A is safe, and \"Yes\" when Door A is doom), what should you do after hearing the answer?",
   "options": [
-   "Always pick Door A",
-   "Always pick Door B",
-   "Ask a second question",
-   "Do the exact opposite of the guard’s answer"
+   "Pick the door named in the guard’s reply",
+   "Always enter Door A regardless of reply",
+   "Pick Door B whenever both brothers agree",
+   "Do the opposite of the guard’s answer"
   ],
   "a": 3,
   "type": "BRAIN_TEASER",
@@ -16563,12 +16563,12 @@ export const QUESTIONS = [
  {
   "id": "L64C3-S4",
   "lv": 58,
-  "q": "In logic, negating a proposition twice (Truth × Lie or Lie × Truth) always produces a?",
+  "q": "Composing one truth-teller (+1) and one liar (−1) in either order applies a single negation, turning the true answer into its?",
   "options": [
-   "Falsehood (negation)",
-   "True statement",
-   "Contradiction",
-   "Tautology"
+   "Opposite truth value",
+   "Same truth value",
+   "Strict contradiction",
+   "Forced tautology"
   ],
   "a": 0,
   "type": "BRAIN_TEASER",
@@ -16616,10 +16616,10 @@ export const QUESTIONS = [
   "lv": 58,
   "q": "Multiply the three successive profit factors together: (6/5) × (11/10) × (5/4) =?",
   "options": [
-   "66/50",
-   "11/10",
-   "33/20 (or 1.65)",
-   "3/2"
+   "31/20",
+   "17/10",
+   "33/20",
+   "37/20"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -16838,9 +16838,9 @@ export const QUESTIONS = [
   "q": "Choose the correct option: \"The witness’s testimony did not ___ with the forensic evidence, casting ___ shadow of doubt ___ the prosecutor’s ___.\"",
   "options": [
    "jibe, a, over, premise",
-   "jive, a, on, premise",
-   "jibe, the, over, premises",
-   "gibe, a, upon, premise"
+   "gibe, a, upon, premises",
+   "jibe, the, upon, premise",
+   "gibe, the, over, premises"
   ],
   "a": 0,
   "type": "ENGLISH",
@@ -17008,9 +17008,9 @@ export const QUESTIONS = [
   "q": "A sum of money at simple interest amounts to ₹11,200 in 4 years and to ₹13,000 in 7 years. If the rate of interest is increased by 2% per annum, what would the same principal amount to in 5 years?",
   "options": [
    "₹12,680",
-   "₹12,600",
-   "₹13,200",
-   "₹11,800"
+   "₹12,580",
+   "₹12,780",
+   "₹12,600"
   ],
   "a": 0,
   "type": "APTITUDE",
@@ -17024,10 +17024,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Between year 4 and year 7 (3 years), the amount grows from ₹11,200 to ₹13,000. How much simple interest is earned per year?",
   "options": [
-   "₹1,800",
+   "₹540",
    "₹600",
-   "₹900",
-   "₹450"
+   "₹650",
+   "₹550"
   ],
   "a": 1,
   "type": "APTITUDE",
@@ -17041,10 +17041,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Subtracting 4 years of interest (4 × ₹600 = ₹2,400) from ₹11,200 gives the Principal P = ₹8,800. What is the original annual interest rate (600 / 8800 × 100%)?",
   "options": [
-   "6%",
-   "7.5%",
-   "6.82% (or 75/11 %)",
-   "8%"
+   "6.50%",
+   "7.15%",
+   "6.82%",
+   "7.50%"
   ],
   "a": 2,
   "type": "APTITUDE",
@@ -17109,10 +17109,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Consider the programs that are bugs (\"Some programs are bugs\"). Since NO bug is a feature, can those programs be features?",
   "options": [
-   "Yes",
-   "No, so Conclusion I definitely follows",
-   "Only if they are algorithms",
-   "Cannot be determined"
+   "Yes, those programs can be features",
+   "No, those programs cannot be features",
+   "Only if those programs are algorithms",
+   "Cannot be determined from premises"
   ],
   "a": 1,
   "type": "LOGIC",
@@ -17126,10 +17126,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Is there any direct negative restriction between \"algorithms\" and \"features\" in the given statements?",
   "options": [
-   "Yes, no algorithm is a feature",
-   "Yes, no feature is a program",
-   "No, the Algorithms circle can sit completely inside Features (as long as it stays outside Bugs)",
-   "Algorithms and bugs are identical"
+   "Yes, since all algorithms contain bugs",
+   "Yes, because programs cannot be features",
+   "No, algorithms can sit inside features",
+   "Only when every program is also a bug"
   ],
   "a": 2,
   "type": "LOGIC",
@@ -17143,10 +17143,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Because there exists at least one valid Venn diagram where all algorithms are inside features (while keeping bugs disjoint from features), Conclusion II (\"is a possibility\") is?",
   "options": [
-   "Invalid",
-   "Contradictory",
-   "False",
-   "Logically valid (follows)"
+   "Logically invalid",
+   "Always contradictory",
+   "Necessarily false",
+   "Logically valid"
   ],
   "a": 3,
   "type": "LOGIC",
@@ -17161,9 +17161,9 @@ export const QUESTIONS = [
   "q": "In syllogisms, a \"possibility\" conclusion is valid whenever it does not violate any?",
   "options": [
    "Given premise",
-   "Unstated assumption",
-   "Alphabetical rule",
-   "Numerical count"
+   "Unstated premise",
+   "Converse statement",
+   "Particular converse"
   ],
   "a": 0,
   "type": "LOGIC",
@@ -17296,10 +17296,10 @@ export const QUESTIONS = [
   "lv": 60,
   "q": "Iteration 1: x = 18 (even, y stays 0), x >>= 1 makes x = 9. Iteration 2: x = 9 (odd, y becomes 1), x >>= 1 makes x = 4. What happens immediately when x == 4 is checked?",
   "options": [
-   "y increments to 2",
-   "x becomes 2",
-   "break terminates the while loop immediately",
-   "x resets to 18"
+   "Inner bit check increments y to 2",
+   "Outer shift halves x down to 2",
+   "break exits the while loop at once",
+   "Loop runs once more before exiting"
   ],
   "a": 2,
   "type": "C",
