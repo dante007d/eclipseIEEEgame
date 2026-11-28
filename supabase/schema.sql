@@ -202,6 +202,9 @@ ON CONFLICT (code) DO UPDATE
       paused_remaining_ms = NULL,
       last_game_over = NULL,
       pulse_cache = NULL,
+      pulse_cached_at = NULL,
+      standings_cache = NULL,
+      standings_cached_at = NULL,
       leaderboard_dirty = true,
       admin_code_hash = EXCLUDED.admin_code_hash,
       config = public.matches.config || '{"mainTimerSec": 60, "roomTimerSec": 60}'::jsonb;
