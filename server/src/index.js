@@ -11,6 +11,16 @@ const app = express();
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 
+// Extract rightmost proxy-appended IP so X-Forwarded-For spoofing cannot bypass rate/socket guards
+function extractClientIp(headers, fallback) {
+  const xff = headers?.['x-forwarded-for'];
+  if (typeof xff === 'string' && xff.trim()) {
+    const parts = xff.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length > 0) return parts[parts.length - 1];
+  }
+  return fallback || 'unknown';
+}
+
 // Basic security headers + NAT-friendly per-IP HTTP rate guard (allows 500 hall users behind shared NAT, blocks floods)
 const httpBuckets = new Map();
 app.use((req, res, next) => {
@@ -18,12 +28,23 @@ app.use((req, res, next) => {
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
 
-  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const ip = req.ip || extractClientIp(req.headers, req.socket?.remoteAddress);
   const now = Date.now();
   let bucket = httpBuckets.get(ip);
   if (!bucket || now - bucket.windowStart > 10000) {
     bucket = { windowStart: now, count: 0 };
-    if (httpBuckets.size > 5000) httpBuckets.clear();
+    if (httpBuckets.size > 5000) {
+      // Prune expired buckets first so active attacker counters are preserved
+      for (const [k, b] of httpBuckets) {
+        if (now - b.windowStart > 10000) httpBuckets.delete(k);
+      }
+      if (httpBuckets.size > 8000) {
+        for (const k of httpBuckets.keys()) {
+          httpBuckets.delete(k);
+          if (httpBuckets.size <= 5000) break;
+        }
+      }
+    }
     httpBuckets.set(ip, bucket);
   }
   bucket.count += 1;
@@ -57,7 +78,7 @@ const io = new Server(server, {
   pingInterval: 25000,
   pingTimeout: 30000,
   allowRequest: (req, callback) => {
-    const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'unknown').split(',')[0].trim();
+    const ip = extractClientIp(req.headers, req.socket?.remoteAddress);
     const active = socketsPerIp.get(ip) || 0;
     if (active >= 650) {
       callback('Connection cap exceeded for this origin', false);
@@ -68,9 +89,12 @@ const io = new Server(server, {
 });
 
 io.on('connection', (socket) => {
-  const ip = String(socket.handshake.headers['x-forwarded-for'] || socket.handshake.address || 'unknown').split(',')[0].trim();
+  const ip = extractClientIp(socket.handshake.headers, socket.handshake.address);
   socketsPerIp.set(ip, (socketsPerIp.get(ip) || 0) + 1);
+  let disconnected = false;
   socket.on('disconnect', () => {
+    if (disconnected) return;
+    disconnected = true;
     const n = (socketsPerIp.get(ip) || 1) - 1;
     if (n <= 0) socketsPerIp.delete(ip);
     else socketsPerIp.set(ip, n);

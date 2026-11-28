@@ -1,11 +1,27 @@
+import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, useNavigate, Navigate } from 'react-router-dom';
 import { useEclipseBackend } from './lib/useEclipseBackend';
 import EclipseSky from './components/EclipseSky';
 import LandingScreen from './components/screens/LandingScreen';
 import JoinMatchScreen from './components/screens/JoinMatchScreen';
-import PlayScreen from './components/player/PlayScreen';
-import HostPortal from './components/host/HostPortal';
-import ProjectorView from './components/projector/ProjectorView';
+
+const PlayScreen = lazy(() => import('./components/player/PlayScreen'));
+const HostPortal = lazy(() => import('./components/host/HostPortal'));
+const ProjectorView = lazy(() => import('./components/projector/ProjectorView'));
+
+function RouteLoader() {
+  return (
+    <div className="relative min-h-screen w-full flex flex-col items-center justify-center bg-[#060709] text-gray-200 p-6">
+      <EclipseSky />
+      <div className="relative z-10 text-center">
+        <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin mx-auto mb-4" />
+        <p className="font-cinzel text-sm tracking-[0.25em] uppercase text-red-400">
+          SYNCHRONIZING ARENA...
+        </p>
+      </div>
+    </div>
+  );
+}
 
 function GameRouter() {
   const navigate = useNavigate();
@@ -29,7 +45,8 @@ function GameRouter() {
   };
 
   return (
-    <Routes>
+    <Suspense fallback={<RouteLoader />}>
+      <Routes>
       <Route
         path="/"
         element={
@@ -119,6 +136,7 @@ function GameRouter() {
       />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
+    </Suspense>
   );
 }
 

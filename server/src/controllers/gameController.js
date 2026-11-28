@@ -279,6 +279,7 @@ export function attachGameController(io, matchContext) {
     socket.data.last = Date.now();
     socket.data.created = 0;
     socket.data.authFails = 0;
+    socket.data.rateStrikes = 0;
 
     socket.use((packet, next) => {
       if (socket.data.isAdmin) return next();
@@ -288,8 +289,15 @@ export function attachGameController(io, matchContext) {
         socket.data.tokens + ((now - socket.data.last) / 1000) * ENV.RATE_PER_SEC
       );
       socket.data.last = now;
-      if (socket.data.tokens < 1) return;
+      if (socket.data.tokens < 1) {
+        socket.data.rateStrikes += 1;
+        if (socket.data.rateStrikes > 30) {
+          socket.disconnect(true);
+        }
+        return;
+      }
       socket.data.tokens -= 1;
+      if (socket.data.rateStrikes > 0) socket.data.rateStrikes -= 1;
       next();
     });
 
@@ -479,10 +487,14 @@ export function attachGameController(io, matchContext) {
     on(SOCKET_EVENTS.CHEAT, (data) => {
       const player = currentPlayer();
       if (!player) return;
+      const now = Date.now();
+      if (now - (player.lastCheatAt || 0) < 1200) return;
+      player.lastCheatAt = now;
       player.cheats = Math.min(player.cheats + 1, 1e4);
       const kind = typeof data?.kind === 'string' ? data.kind.slice(0, 16) : 'unknown';
-      console.log(`[!] Cheat strike ${player.cheats} for ${player.name}: ${kind}`);
-      const now = Date.now();
+      if (player.cheats <= 3 || player.cheats % 5 === 0) {
+        console.log(`[!] Cheat strike ${player.cheats} for ${player.name}: ${kind}`);
+      }
       if (now - player.lastCheatFeed > 8000) {
         player.lastCheatFeed = now;
         pushFeed({ t: 'cheat', n: player.name });
@@ -509,9 +521,14 @@ export function attachGameController(io, matchContext) {
     // ── HOST / ADMIN ───────────────────────────────────────────────────────
     on(SOCKET_EVENTS.ADMIN_AUTH, (code, ack) => {
       if (typeof ack !== 'function') return;
+      const cleaned = String(code ?? '').trim().toUpperCase();
+      if (cleaned === store.matchCode || cleaned === ENV.PLAYER_CODE) {
+        return ack({ ok: false, error: 'Invalid Host Passcode.' });
+      }
       if (socket.data.authFails >= 8) return ack({ ok: false, error: 'Locked after failed attempts.' });
       if (crypto.timingSafeEqual(codeDigest(code), ADMIN_DIGEST)) {
         socket.data.isAdmin = true;
+        socket.data.authFails = 0;
         socket.join('admin');
         ack({ ok: true });
         emitAdminSnapshot(socket);
@@ -691,10 +708,13 @@ export function attachGameController(io, matchContext) {
       for (const p of store.players.values()) clearPlayerTimer(p);
       store.players.clear();
       store.publicToSession.clear();
+      playerRoastTrackers.clear();
       store.feed = [];
       store.lastGameOver = null;
       store.globalTimer = null;
       store.status = 'pending';
+      lastPlayersSig = '';
+      lastPulseSig = '';
       io.emit(SOCKET_EVENTS.TIMER_SYNC, { remainingMs: null });
       io.emit(SOCKET_EVENTS.MATCH_STATUS, { status: store.status, matchCode: store.matchCode });
       markDirty();
@@ -702,7 +722,7 @@ export function attachGameController(io, matchContext) {
 
     on('projector:join', () => {
       socket.join('projector');
-      socket.emit(SOCKET_EVENTS.PLAYERS_UPDATE, boardPayload(ranked(), Infinity));
+      socket.emit(SOCKET_EVENTS.PLAYERS_UPDATE, boardPayload(ranked(), Infinity, toLeanPlayer));
     });
 
     socket.on('disconnect', () => {
@@ -716,12 +736,16 @@ export function attachGameController(io, matchContext) {
   });
 
   // ── BROADCAST TICK ────────────────────────────────────────────────────────
+  let lastPlayersSig = '';
+  let lastPulseSig = '';
+
   function tick() {
     if (!store.dirty) return;
     store.dirty = false;
 
     const list = ranked();
     const rooms = io.sockets.adapter.rooms;
+    const online = onlineCount();
 
     store.lobbyCache = boardPayload(list, ENV.LOBBY_ROWS, toLeanPlayer);
     if (rooms.get('lobby')?.size) io.to('lobby').emit(SOCKET_EVENTS.LEADERBOARD, store.lobbyCache);
@@ -730,21 +754,26 @@ export function attachGameController(io, matchContext) {
       io.to('projector').emit(SOCKET_EVENTS.PLAYERS_UPDATE, boardPayload(list, Infinity, toLeanPlayer));
     }
     if (rooms.get('players')?.size) {
-      // Send compact top-25 + Room 4 Danger Zone lean snapshot to player sockets
+      // Send compact top-25 + Room 4 Danger Zone lean snapshot only when visible snapshot changes
       const top25 = list.slice(0, 25);
       const topIds = new Set(top25.map(p => p.publicId));
       const compactList = [
         ...top25,
         ...list.filter(p => p.room >= store.config.roomsPerLevel && p.status === 'active' && !topIds.has(p.publicId)),
       ];
-      io.to('players').emit(SOCKET_EVENTS.PLAYERS_UPDATE, {
-        players: compactList.map(toLeanPlayer),
-        totalSouls: store.totalSoulsConsumed,
-        total: list.length,
-        online: onlineCount(),
-        matchCode: store.matchCode,
-        status: store.status,
-      });
+      const compactSig = `${store.status}|${store.matchCode}|${list.length}|${online}|${store.totalSoulsConsumed}|` +
+        compactList.map(p => `${p.publicId}:${p.level}:${p.phase}:${p.room}:${p.status}:${p.fails}`).join(',');
+      if (compactSig !== lastPlayersSig) {
+        lastPlayersSig = compactSig;
+        io.to('players').emit(SOCKET_EVENTS.PLAYERS_UPDATE, {
+          players: compactList.map(toLeanPlayer),
+          totalSouls: store.totalSoulsConsumed,
+          total: list.length,
+          online,
+          matchCode: store.matchCode,
+          status: store.status,
+        });
+      }
     }
 
     // Single unified rank across all active players in the match
@@ -756,12 +785,16 @@ export function attachGameController(io, matchContext) {
       }
     });
     if (rooms.get('players')?.size) {
-      io.to('players').emit(SOCKET_EVENTS.PULSE, {
-        total: list.length,
-        online: onlineCount(),
-        leader: list[0] ? { n: list[0].name, lv: list[0].level } : null,
-        feed: store.feed,
-      });
+      const pulseSig = `${list.length}|${online}|${list[0]?.publicId || ''}:${list[0]?.level || 0}|${store.feed.length}`;
+      if (pulseSig !== lastPulseSig || store.feed.length > 0) {
+        lastPulseSig = `${list.length}|${online}|${list[0]?.publicId || ''}:${list[0]?.level || 0}|0`;
+        io.to('players').emit(SOCKET_EVENTS.PULSE, {
+          total: list.length,
+          online,
+          leader: list[0] ? { n: list[0].name, lv: list[0].level } : null,
+          feed: store.feed,
+        });
+      }
     }
     store.feed = [];
   }

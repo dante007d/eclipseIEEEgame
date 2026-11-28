@@ -226,7 +226,7 @@ export default function LandingScreen({
               <div className="text-[11px] font-bold text-[#ff0033] uppercase tracking-wider">
                 !! CASCADE &amp; ANTI-CHEAT LAWS !!
               </div>
-              <p>Climb 60 levels. Wrong answers lock for 5s then drop to Recovery Rooms 1–4. Room 4 miss resets to Level 0. Tab switching, pasting, copying, or AI extensions trigger strikes.</p>
+              <p>Climb 60 levels. Wrong answers lock for 6s then drop to Recovery Rooms 1–4. Room 4 miss resets to Level 0. Tab switching, pasting, copying, or AI extensions trigger strikes.</p>
             </div>
 
             <button

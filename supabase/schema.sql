@@ -28,12 +28,16 @@ CREATE TABLE IF NOT EXISTS public.matches (
   last_game_over      jsonb NULL,
   pulse_cache         jsonb NULL,
   pulse_cached_at     timestamptz NULL,
+  standings_cache     jsonb NULL,
+  standings_cached_at timestamptz NULL,
   leaderboard_dirty   boolean NOT NULL DEFAULT true,
   created_at          timestamptz NOT NULL DEFAULT now()
 );
 
 ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS pulse_cache jsonb NULL;
 ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS pulse_cached_at timestamptz NULL;
+ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS standings_cache jsonb NULL;
+ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS standings_cached_at timestamptz NULL;
 ALTER TABLE public.matches ADD COLUMN IF NOT EXISTS leaderboard_dirty boolean NOT NULL DEFAULT true;
 
 CREATE TABLE IF NOT EXISTS public.questions (
@@ -410,7 +414,7 @@ DECLARE
   v_rank int;
   v_player_count int;
 BEGIN
-  IF length(v_clean_session) < 8 OR length(v_clean_session) > 96 THEN
+  IF v_clean_session !~ '^[A-Za-z0-9_-]{8,96}$' THEN
     RETURN jsonb_build_object('ok', false, 'error', 'Invalid session token.');
   END IF;
 
@@ -429,8 +433,18 @@ BEGIN
 
   IF NOT FOUND THEN
     SELECT count(*) INTO v_player_count FROM public.players WHERE match_id = v_match.id;
-    IF v_player_count >= 800 THEN
-      RETURN jsonb_build_object('ok', false, 'error', 'Match arena has reached capacity (800 players max).');
+    IF v_player_count >= 750 THEN
+      DELETE FROM public.players
+      WHERE id IN (
+        SELECT id FROM public.players
+        WHERE match_id = v_match.id AND solved = 0 AND fails = 0 AND last_seen_at < now() - interval '10 minutes'
+        ORDER BY last_seen_at ASC
+        LIMIT 250
+      );
+      SELECT count(*) INTO v_player_count FROM public.players WHERE match_id = v_match.id;
+    END IF;
+    IF v_player_count >= 1000 THEN
+      RETURN jsonb_build_object('ok', false, 'error', 'Match arena has reached capacity (1000 players max).');
     END IF;
     INSERT INTO public.players (match_id, session_id, name)
     VALUES (v_match.id, v_clean_session, v_clean_name)
@@ -753,6 +767,13 @@ BEGIN
       v_p.level,
       v_p.room
     );
+    IF random() < 0.05 THEN
+      DELETE FROM public.feed_events
+      WHERE match_id = v_match.id
+        AND id < COALESCE((
+          SELECT id FROM public.feed_events WHERE match_id = v_match.id ORDER BY id DESC OFFSET 49 LIMIT 1
+        ), 0);
+    END IF;
   END IF;
 
   IF v_p.status = 'active' AND NOT v_p.finished THEN
@@ -901,7 +922,7 @@ BEGIN
   IF v_match.pulse_cache IS NOT NULL
      AND NOT v_match.leaderboard_dirty
      AND (
-       (v_match.pulse_cached_at IS NOT NULL AND v_match.pulse_cached_at > (now() - interval '3 seconds'))
+       (v_match.pulse_cached_at IS NOT NULL AND v_match.pulse_cached_at > (now() - interval '4 seconds'))
        OR NOT pg_try_advisory_xact_lock(hashtext('pulse:' || v_match.id::text))
      ) THEN
     v_cache := v_match.pulse_cache;
@@ -1006,21 +1027,38 @@ DECLARE
   v_players jsonb;
   v_online int;
   v_total int;
+  v_cache jsonb;
 BEGIN
   SELECT * INTO v_match FROM public.matches WHERE code = upper(trim(COALESCE(p_match_code, 'DANTE'))) LIMIT 1;
   IF NOT FOUND THEN SELECT * INTO v_match FROM public.matches ORDER BY created_at DESC LIMIT 1; END IF;
   IF NOT FOUND THEN RETURN jsonb_build_object('ok', false); END IF;
 
-  SELECT count(*), count(*) FILTER (WHERE last_seen_at > now() - interval '35 seconds')
-  INTO v_total, v_online FROM public.players WHERE match_id = v_match.id;
+  IF v_match.standings_cache IS NOT NULL
+     AND (
+       (v_match.standings_cached_at IS NOT NULL AND v_match.standings_cached_at > (now() - interval '4 seconds'))
+       OR NOT pg_try_advisory_xact_lock(hashtext('standings:' || v_match.id::text))
+     ) THEN
+    v_cache := v_match.standings_cache;
+    v_total := COALESCE((v_cache->>'total')::int, 0);
+    v_online := COALESCE((v_cache->>'online')::int, 0);
+    v_players := COALESCE(v_cache->'players', '[]'::jsonb);
+  ELSE
+    SELECT count(*), count(*) FILTER (WHERE last_seen_at > now() - interval '35 seconds')
+    INTO v_total, v_online FROM public.players WHERE match_id = v_match.id;
 
-  SELECT COALESCE(jsonb_agg(public.eclipse_serialize_player(sub)), '[]'::jsonb) INTO v_players
-  FROM (
-    SELECT * FROM public.players
-    WHERE match_id = v_match.id
-    ORDER BY (status = 'disqualified') ASC, level DESC, level_update_time ASC, best_level DESC, fails ASC
-    LIMIT 600
-  ) sub;
+    SELECT COALESCE(jsonb_agg(public.eclipse_serialize_player(sub)), '[]'::jsonb) INTO v_players
+    FROM (
+      SELECT * FROM public.players
+      WHERE match_id = v_match.id
+      ORDER BY (status = 'disqualified') ASC, level DESC, level_update_time ASC, best_level DESC, fails ASC
+      LIMIT 600
+    ) sub;
+
+    UPDATE public.matches
+    SET standings_cache = jsonb_build_object('total', v_total, 'online', v_online, 'players', v_players),
+        standings_cached_at = now()
+    WHERE id = v_match.id;
+  END IF;
 
   RETURN jsonb_build_object(
     'ok', true,
@@ -1051,9 +1089,17 @@ SET search_path = public, extensions
 AS $$
 DECLARE
   v_guard public.admin_auth_guard;
+  v_match_code text;
+  v_clean_code text := upper(trim(COALESCE(p_admin_code, '')));
   v_hash text := encode(digest(lower(trim(COALESCE(p_admin_code, ''))), 'sha256'), 'hex');
   v_next_fails int;
 BEGIN
+  -- Never count public player match codes against the host brute-force lockout
+  SELECT code INTO v_match_code FROM public.matches WHERE id = p_match_id;
+  IF v_match_code IS NOT NULL AND v_clean_code = upper(v_match_code) THEN
+    RETURN jsonb_build_object('ok', false, 'error', 'Invalid Host Passcode.');
+  END IF;
+
   INSERT INTO public.admin_auth_guard (match_id, fail_count)
   VALUES (p_match_id, 0)
   ON CONFLICT (match_id) DO NOTHING;
@@ -1162,6 +1208,7 @@ BEGIN
       SET status = 'paused',
           paused_remaining_ms = CASE WHEN global_ends_at IS NOT NULL THEN GREATEST(0, floor(extract(epoch FROM (global_ends_at - now())) * 1000)) ELSE NULL END,
           pulse_cache = NULL,
+          standings_cache = NULL,
           leaderboard_dirty = true
       WHERE id = v_match.id;
       UPDATE public.players
@@ -1172,6 +1219,7 @@ BEGIN
       SET status = 'pending',
           paused_remaining_ms = CASE WHEN global_ends_at IS NOT NULL THEN GREATEST(0, floor(extract(epoch FROM (global_ends_at - now())) * 1000)) ELSE paused_remaining_ms END,
           pulse_cache = NULL,
+          standings_cache = NULL,
           leaderboard_dirty = true
       WHERE id = v_match.id;
       UPDATE public.players
@@ -1188,6 +1236,7 @@ BEGIN
           paused_remaining_ms = NULL,
           last_game_over = NULL,
           pulse_cache = NULL,
+          standings_cache = NULL,
           leaderboard_dirty = true
       WHERE id = v_match.id;
       IF v_match.status = 'pending' THEN
@@ -1198,8 +1247,8 @@ BEGIN
         WHERE match_id = v_match.id AND status = 'active' AND level = 0 AND active_question IS NULL;
       END IF;
       UPDATE public.players
-      SET active_deadline_at = now() + ((COALESCE(paused_remaining_ms, 60000) || ' milliseconds')::interval),
-          active_question = CASE WHEN active_question IS NOT NULL THEN jsonb_set(active_question, '{deadlineAt}', to_jsonb(floor(extract(epoch FROM (now() + ((COALESCE(paused_remaining_ms, 60000) || ' milliseconds')::interval))) * 1000))) ELSE NULL END,
+      SET active_deadline_at = now() + ((COALESCE(paused_remaining_ms, (CASE WHEN phase = 'MAIN' THEN COALESCE((v_match.config->>'mainTimerSec')::int, 60) ELSE COALESCE((v_match.config->>'roomTimerSec')::int, 60) END) * 1000) || ' milliseconds')::interval),
+          active_question = CASE WHEN active_question IS NOT NULL THEN jsonb_set(active_question, '{deadlineAt}', to_jsonb(floor(extract(epoch FROM (now() + ((COALESCE(paused_remaining_ms, (CASE WHEN phase = 'MAIN' THEN COALESCE((v_match.config->>'mainTimerSec')::int, 60) ELSE COALESCE((v_match.config->>'roomTimerSec')::int, 60) END) * 1000) || ' milliseconds')::interval))) * 1000))) ELSE NULL END,
           paused_remaining_ms = NULL,
           active_transition_pending = false,
           wrong_lock_until = NULL
@@ -1211,6 +1260,7 @@ BEGIN
           global_ends_at = NULL,
           paused_remaining_ms = NULL,
           pulse_cache = NULL,
+          standings_cache = NULL,
           leaderboard_dirty = true,
           last_game_over = jsonb_build_object(
             'at', floor(extract(epoch FROM now()) * 1000),
@@ -1221,7 +1271,40 @@ BEGIN
     END IF;
 
   ELSIF p_action = 'update_config' THEN
-    UPDATE public.matches SET config = v_match.config || p_payload, pulse_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
+    UPDATE public.matches
+    SET config = jsonb_build_object(
+          'totalLevels', LEAST(60, GREATEST(5, COALESCE((p_payload->>'totalLevels')::int, (v_match.config->>'totalLevels')::int, 60))),
+          'roomsPerLevel', LEAST(4, GREATEST(1, COALESCE((p_payload->>'roomsPerLevel')::int, (v_match.config->>'roomsPerLevel')::int, 4))),
+          'mainTimerSec', LEAST(180, GREATEST(10, COALESCE((p_payload->>'mainTimerSec')::int, (v_match.config->>'mainTimerSec')::int, 60))),
+          'roomTimerSec', LEAST(120, GREATEST(10, COALESCE((p_payload->>'roomTimerSec')::int, (v_match.config->>'roomTimerSec')::int, 60))),
+          'matchDurationMinutes', CASE
+            WHEN p_payload ? 'matchDurationMinutes' AND p_payload->'matchDurationMinutes' IS NULL THEN NULL
+            WHEN NULLIF(trim(COALESCE(p_payload->>'matchDurationMinutes', '')), '') IS NOT NULL THEN LEAST(1440, GREATEST(1, (p_payload->>'matchDurationMinutes')::int))
+            WHEN p_payload ? 'matchDurationMinutes' THEN NULL
+            ELSE v_match.config->'matchDurationMinutes'
+          END,
+          'roomDifficultyFractions', CASE
+            WHEN jsonb_typeof(p_payload->'roomDifficultyFractions') = 'array' AND jsonb_array_length(p_payload->'roomDifficultyFractions') = 4 THEN (
+              SELECT jsonb_agg(LEAST(1.0, GREATEST(0.1, (val)::numeric)))
+              FROM jsonb_array_elements_text(p_payload->'roomDifficultyFractions') AS val
+            )
+            ELSE COALESCE(v_match.config->'roomDifficultyFractions', '[0.8, 0.6, 0.4, 0.2]'::jsonb)
+          END,
+          'maxMainFailsPerLevel', CASE
+            WHEN p_payload ? 'maxMainFailsPerLevel' AND p_payload->'maxMainFailsPerLevel' IS NULL THEN NULL
+            WHEN NULLIF(trim(COALESCE(p_payload->>'maxMainFailsPerLevel', '')), '') IS NOT NULL THEN LEAST(20, GREATEST(1, (p_payload->>'maxMainFailsPerLevel')::int))
+            WHEN p_payload ? 'maxMainFailsPerLevel' THEN NULL
+            ELSE v_match.config->'maxMainFailsPerLevel'
+          END,
+          'returnMode', CASE
+            WHEN (p_payload->>'returnMode') IN ('same_question', 'next_level') THEN p_payload->>'returnMode'
+            ELSE COALESCE(v_match.config->>'returnMode', 'same_question')
+          END
+        ),
+        pulse_cache = NULL,
+        standings_cache = NULL,
+        leaderboard_dirty = true
+    WHERE id = v_match.id;
 
   ELSIF p_action = 'start_timer' THEN
     v_sec := LEAST(86400, GREATEST(10, COALESCE((p_payload->>'seconds')::int, 3600)));
@@ -1231,23 +1314,29 @@ BEGIN
         status = CASE WHEN status = 'ended' THEN 'live' ELSE status END,
         last_game_over = NULL,
         pulse_cache = NULL,
+        standings_cache = NULL,
         leaderboard_dirty = true
     WHERE id = v_match.id;
 
   ELSIF p_action = 'disqualify' THEN
     UPDATE public.players SET status = 'disqualified', active_answered = true WHERE match_id = v_match.id AND id = (p_payload->>'playerId')::uuid;
-    UPDATE public.matches SET pulse_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
+    UPDATE public.matches SET pulse_cache = NULL, standings_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
 
   ELSIF p_action = 'reset_all' THEN
     DELETE FROM public.players WHERE match_id = v_match.id;
     DELETE FROM public.feed_events WHERE match_id = v_match.id;
-    UPDATE public.matches SET status = 'pending', global_ends_at = NULL, paused_remaining_ms = NULL, last_game_over = NULL, pulse_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
+    UPDATE public.matches SET status = 'pending', global_ends_at = NULL, paused_remaining_ms = NULL, last_game_over = NULL, pulse_cache = NULL, standings_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
 
   ELSIF p_action = 'regen_code' THEN
     v_new_code := upper(substr(encode(gen_random_bytes(4), 'hex'), 1, 6));
-    UPDATE public.matches SET code = v_new_code, leaderboard_dirty = true WHERE id = v_match.id;
+    UPDATE public.matches SET code = v_new_code, standings_cache = NULL, leaderboard_dirty = true WHERE id = v_match.id;
 
   ELSIF p_action = 'upload_questions' THEN
+    IF jsonb_typeof(p_payload->'questions') <> 'array'
+       OR jsonb_array_length(p_payload->'questions') < 1
+       OR jsonb_array_length(p_payload->'questions') > 5000 THEN
+      RETURN jsonb_build_object('ok', false, 'error', 'Question upload must contain 1 to 5000 valid items.');
+    END IF;
     DELETE FROM public.questions;
     FOR v_q IN SELECT * FROM jsonb_array_elements(p_payload->'questions') LOOP
       INSERT INTO public.questions (id, lv, q, options, correct_option, type, topic, q_type, parent_id, sub_no, explanation)

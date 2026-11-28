@@ -1,6 +1,7 @@
 /**
  * 500-Concurrent-Player Load & Stress Test for Project Eclipse
- * Spawns 500 simultaneous WebSocket clients (250 Junior + 250 Senior),
+ * Spawns 500 simultaneous WebSocket clients in the unified arena,
+ * verifies public match code never triggers host lockout,
  * joins the match, receives 500 token-gated questions, submits 500 answers,
  * verifies zero answer leakage and measures join/answer latency & server RSS.
  *
@@ -27,8 +28,31 @@ async function run() {
     env: { ...process.env, PORT: String(PORT) },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+  let srvErr = '';
+  srv.stderr.on('data', (d) => { srvErr += d.toString(); });
+  srv.on('exit', (code) => {
+    if (code && code !== 0) {
+      console.error(`Server exited prematurely (${code}): ${srvErr}`);
+    }
+  });
 
-  await new Promise(r => setTimeout(r, 1200));
+  // Poll /health until ready (up to 10s) instead of blind fixed sleep
+  let ready = false;
+  for (let i = 0; i < 40; i++) {
+    try {
+      const r = await fetch(`${URL}/health`);
+      if (r.ok) {
+        ready = true;
+        break;
+      }
+    } catch {
+      // Wait for startup
+    }
+    await new Promise(r => setTimeout(r, 250));
+  }
+  if (!ready) {
+    throw new Error(`Server failed to become ready on ${URL}${srvErr ? `: ${srvErr}` : ''}`);
+  }
 
   const sockets = [];
   const joinLatencies = [];
@@ -44,6 +68,10 @@ async function run() {
       adminSock.once('connect', resolve);
       adminSock.once('connect_error', reject);
     });
+    // Verify 10 accidental/malicious admin:auth attempts with public code DANTE never lock out real Host
+    for (let i = 0; i < 10; i++) {
+      await new Promise((resolve) => adminSock.emit('admin:auth', 'DANTE', () => resolve()));
+    }
     await new Promise((resolve, reject) => {
       adminSock.emit('admin:auth', 'stalin', (res) => {
         if (res?.ok) {
@@ -82,7 +110,6 @@ async function run() {
             sessionId: `loadtest_player_${String(idx).padStart(4, '0')}`,
             matchCode: 'DANTE',
             name: `Bot_${idx}`,
-            year: (idx % 4) + 1,
           }, (ack) => {
             if (!ack?.ok) errors++;
           });

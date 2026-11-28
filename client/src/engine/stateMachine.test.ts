@@ -135,6 +135,13 @@ describe('Level 60 victory', () => {
     expect(s.state).toBe('VICTORY');
   });
 
+  it('ROOM_1 recovery with next_level at level 60 → VICTORY (never overflows to 61)', () => {
+    const s = go(mk({ state: 'ROOM_1', level: 60, returnMode: 'next_level' }), 'ANSWER_CORRECT');
+    expect(s.state).toBe('VICTORY');
+    expect(s.level).toBe(60);
+    expect(isValid(s)).toBe(true);
+  });
+
   it('VICTORY state has correct effects', () => {
     const { effects } = transition(mk({ level: 60 }), 'ANSWER_CORRECT');
     const types = effects.map(e => e.type);

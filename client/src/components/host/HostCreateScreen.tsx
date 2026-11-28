@@ -56,11 +56,29 @@ export default function HostCreateScreen({
     reader.readAsText(file);
   };
 
+  const clamp = (v: number, min: number, max: number) =>
+    Number.isFinite(v) ? Math.min(max, Math.max(min, v)) : min;
+
   const patchConfig = (patch: Partial<MatchConfig>) =>
     setConfig(c => ({ ...c, ...patch }));
 
   const handleSave = () => {
-    onSaveConfig?.(config);
+    const normalized: MatchConfig = {
+      ...config,
+      totalLevels: Math.round(clamp(config.totalLevels, 5, 60)),
+      roomsPerLevel: Math.round(clamp(config.roomsPerLevel, 1, 4)),
+      mainTimerSec: Math.round(clamp(config.mainTimerSec, 10, 180)),
+      roomTimerSec: Math.round(clamp(config.roomTimerSec, 10, 120)),
+      matchDurationMinutes:
+        config.matchDurationMinutes == null ? null : Math.round(clamp(config.matchDurationMinutes, 1, 1440)),
+      maxMainFailsPerLevel:
+        config.maxMainFailsPerLevel == null ? null : Math.round(clamp(config.maxMainFailsPerLevel, 1, 20)),
+      roomDifficultyFractions: config.roomDifficultyFractions.map((f) =>
+        Math.round(clamp(f, 0.1, 1.0) * 100) / 100
+      ),
+    };
+    setConfig(normalized);
+    onSaveConfig?.(normalized);
     setSavedNotice(true);
     setTimeout(() => setSavedNotice(false), 2200);
   };
@@ -187,7 +205,8 @@ export default function HostCreateScreen({
                         value={f}
                         onChange={e => {
                           const updated = [...config.roomDifficultyFractions];
-                          updated[i] = Number(e.target.value);
+                          const raw = Number(e.target.value);
+                          updated[i] = Number.isFinite(raw) ? raw : 0.2;
                           patchConfig({ roomDifficultyFractions: updated });
                         }}
                         className="w-full text-center bg-black/50 border border-gray-800 rounded-lg py-2 font-mono text-sm text-red-400 font-bold outline-none focus:border-red-600"

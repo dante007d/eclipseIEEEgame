@@ -198,23 +198,25 @@ export function transition(
     const newScore = state.score + gained;
     const newAttempts = state.totalAttempts + 1;
 
-    // Level 60 victory
-    if (isMain && state.level === 60) {
+    // Level 60 victory (both MAIN clear and ROOM recovery when returnMode advances)
+    if (state.level >= 60 && (isMain || state.returnMode === 'next_level')) {
       effects.push({ type: 'SHOW_CONFETTI' });
       effects.push({ type: 'SHOW_VICTORY_SCREEN' });
       effects.push({ type: 'PLAY_SOUND', name: 'victory', pitch: 1.3 });
       effects.push({ type: 'PLAY_ANIMATION', name: 'rocketLaunch' });
       effects.push({ type: 'SAVE_PROGRESS' });
       return {
-        nextState: { ...state, state: 'VICTORY', score: newScore, totalAttempts: newAttempts },
+        nextState: { ...state, state: 'VICTORY', level: 60, score: newScore, totalAttempts: newAttempts },
         effects,
       };
     }
 
     // Advance to next level
-    const nextLevel = isMain ? state.level + 1 : (
-      state.returnMode === 'next_level' ? state.level + 1 : state.level
-    );
+    const nextLevel = isMain
+      ? Math.min(60, state.level + 1)
+      : state.returnMode === 'next_level'
+        ? Math.min(60, state.level + 1)
+        : state.level;
 
     effects.push({ type: 'PLAY_ANIMATION', name: 'squishDrop' });
     effects.push({ type: 'PLAY_SOUND', name: 'correct', pitch: 1.0 + (nextLevel * 0.01) });

@@ -29,6 +29,113 @@ export function shuffle(arr, rng = Math.random) {
   return copy;
 }
 
+const bankIndexCache = new WeakMap();
+
+function getBankIndex(bank) {
+  const cached = bankIndexCache.get(bank);
+  if (cached && cached.length === bank.length) return cached;
+
+  const playable = [];
+  for (const q of bank) {
+    if (q && Array.isArray(q.options) && q.options.length >= 2 && q.lv >= 1) {
+      playable.push(q);
+    }
+  }
+  const fullPool = playable.length > 0 ? playable : bank;
+  const byId = new Map();
+  const chainSubs = new Map();
+  const byLvAll = new Map();
+  const byLvMain = new Map();
+
+  for (const q of bank) {
+    if (q?.id && !byId.has(q.id)) byId.set(q.id, q);
+  }
+  for (const q of fullPool) {
+    if (!q) continue;
+    if (q.id) byId.set(q.id, q);
+    if (q.parent_id && q.sub_no != null) {
+      let subMap = chainSubs.get(q.parent_id);
+      if (!subMap) {
+        subMap = new Map();
+        chainSubs.set(q.parent_id, subMap);
+      }
+      let arr = subMap.get(q.sub_no);
+      if (!arr) {
+        arr = [];
+        subMap.set(q.sub_no, arr);
+      }
+      arr.push(q);
+    }
+    const lv = q.lv;
+    let allArr = byLvAll.get(lv);
+    if (!allArr) {
+      allArr = [];
+      byLvAll.set(lv, allArr);
+    }
+    allArr.push(q);
+
+    if (q.q_type !== 'sub') {
+      let mainArr = byLvMain.get(lv);
+      if (!mainArr) {
+        mainArr = [];
+        byLvMain.set(lv, mainArr);
+      }
+      mainArr.push(q);
+    }
+  }
+
+  const levels = Array.from(byLvAll.keys()).sort((a, b) => a - b);
+  const mainLevels = Array.from(byLvMain.keys()).sort((a, b) => a - b);
+  const index = {
+    length: bank.length,
+    fullPool,
+    byId,
+    chainSubs,
+    byLvAll,
+    byLvMain,
+    levels,
+    mainLevels,
+  };
+  bankIndexCache.set(bank, index);
+  return index;
+}
+
+function pickNearestFromMap(levelMap, sortedLevels, target, phase, filterFn) {
+  if (!sortedLevels.length) return [];
+  // Order unique distances from target ascending
+  const byDist = [];
+  const seenDist = new Set();
+  for (const lv of sortedLevels) {
+    const dist = Math.abs(lv - target);
+    if (!seenDist.has(dist)) {
+      seenDist.add(dist);
+      byDist.push(dist);
+    }
+  }
+  byDist.sort((a, b) => a - b);
+
+  for (const dist of byDist) {
+    const lo = target - dist;
+    const hi = target + dist;
+    const loArr = levelMap.get(lo);
+    const loMatches = loArr ? loArr.filter(filterFn) : [];
+    const hiArr = dist > 0 ? levelMap.get(hi) : null;
+    const hiMatches = hiArr ? hiArr.filter(filterFn) : [];
+
+    if (loMatches.length > 0 || hiMatches.length > 0) {
+      if (phase === 'ROOM' && loMatches.length > 0) {
+        return loMatches;
+      }
+      return loMatches.length > 0 && hiMatches.length > 0
+        ? [...loMatches, ...hiMatches]
+        : loMatches.length > 0
+          ? loMatches
+          : hiMatches;
+    }
+  }
+  return [];
+}
+
 /**
  * Select a question from the bank matching targetDifficulty (or nearest available),
  * never repeating seenIds unless the entire playable pool is exhausted, and never
@@ -47,56 +154,44 @@ export function selectQuestion({
 }) {
   const target = targetDifficultyFor(level, phase, room, config);
   const timerSec = phase === 'MAIN' ? config.mainTimerSec : config.roomTimerSec;
-
-  // Prefer lv >= 1 questions; only fall back to lv 0 if the bank has nothing else.
-  const playable = bank.filter(q => q && Array.isArray(q.options) && q.options.length >= 2 && q.lv >= 1);
-  const fullPool = playable.length > 0 ? playable : bank;
+  const idx = getBankIndex(bank);
+  const fullPool = idx.fullPool;
 
   // Chain-linked progressive ROOM recovery: if player failed a chain question, serve the next sub-question (S1..S4) of that same chain.
   let chosen = null;
   if (phase === 'ROOM' && room >= 1 && excludeId) {
-    const prevQ = fullPool.find(q => q.id === excludeId) || bank.find(q => q && q.id === excludeId);
+    const prevQ = idx.byId.get(excludeId);
     const chainRoot = prevQ ? (prevQ.parent_id || prevQ.id) : null;
     if (chainRoot) {
-      const chainMatch = fullPool.find(
-        q => q.parent_id === chainRoot && q.sub_no === room && q.id !== excludeId
-      );
-      if (chainMatch) chosen = chainMatch;
+      const subBucket = idx.chainSubs.get(chainRoot)?.get(room);
+      if (subBucket) {
+        chosen = subBucket.find((q) => q.id !== excludeId) || null;
+      }
     }
   }
 
   if (!chosen) {
-    let candidates = fullPool.filter(q => !seenIds.has(q.id) && q.id !== excludeId);
-    if (candidates.length === 0) {
-      // Pool exhausted: allow previously seen questions, still avoiding immediate repeat
-      candidates = fullPool.filter(q => q.id !== excludeId);
-      if (candidates.length === 0) {
-        candidates = fullPool;
-      }
-    }
+    const unseenFilter = (q) => q && !seenIds.has(q.id) && q.id !== excludeId;
+    const nonRepeatFilter = (q) => q && q.id !== excludeId;
 
-    // In MAIN chamber, prefer primary ('main') questions over sub-questions when available
-    if (phase === 'MAIN') {
-      const mainOnly = candidates.filter(q => q.q_type !== 'sub');
-      if (mainOnly.length > 0) candidates = mainOnly;
+    let exact = [];
+    if (phase === 'MAIN' && idx.mainLevels.length > 0) {
+      exact = pickNearestFromMap(idx.byLvMain, idx.mainLevels, target, phase, unseenFilter);
     }
-
-    // Exact match first, else nearest available difficulty
-    let exact = candidates.filter(q => q.lv === target);
     if (exact.length === 0) {
-      let bestDist = Infinity;
-      for (const q of candidates) {
-        const dist = Math.abs(q.lv - target);
-        if (dist < bestDist) bestDist = dist;
+      exact = pickNearestFromMap(idx.byLvAll, idx.levels, target, phase, unseenFilter);
+    }
+    if (exact.length === 0) {
+      // Pool exhausted: allow previously seen questions, still avoiding immediate repeat
+      if (phase === 'MAIN' && idx.mainLevels.length > 0) {
+        exact = pickNearestFromMap(idx.byLvMain, idx.mainLevels, target, phase, nonRepeatFilter);
       }
-      const nearest = candidates.filter(q => Math.abs(q.lv - target) === bestDist);
-      // In rooms, prefer lower difficulty if equidistant
-      if (phase === 'ROOM') {
-        const lowerOrEq = nearest.filter(q => q.lv <= target);
-        exact = lowerOrEq.length > 0 ? lowerOrEq : nearest;
-      } else {
-        exact = nearest;
+      if (exact.length === 0) {
+        exact = pickNearestFromMap(idx.byLvAll, idx.levels, target, phase, nonRepeatFilter);
       }
+    }
+    if (exact.length === 0) {
+      exact = fullPool;
     }
 
     chosen = exact[Math.floor(rng() * exact.length)];

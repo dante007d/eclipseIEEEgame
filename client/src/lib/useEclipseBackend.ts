@@ -267,30 +267,57 @@ export function useEclipseBackend() {
     pollPulse();
 
     let timerId: number;
+    let lastPollAt = Date.now();
+    const runPoll = async () => {
+      lastPollAt = Date.now();
+      await pollPulse();
+    };
     const scheduleNext = () => {
+      const hasPlayer = Boolean(playerRef.current);
       const isWaiting = Boolean(
-        playerRef.current && (matchStatusRef.current === 'pending' || matchStatusRef.current === 'paused')
+        hasPlayer && (matchStatusRef.current === 'pending' || matchStatusRef.current === 'paused')
       );
-      const jitterMs = isWaiting
-        ? 1800 + Math.floor(Math.random() * 1000)
-        : 6000 + Math.floor(Math.random() * 4000);
+      const jitterMs = !hasPlayer
+        ? 12000 + Math.floor(Math.random() * 4000)
+        : isWaiting
+          ? 2800 + Math.floor(Math.random() * 1400)
+          : 10000 + Math.floor(Math.random() * 4000);
       timerId = window.setTimeout(async () => {
-        await pollPulse();
+        const hidden = typeof document !== 'undefined' && document.hidden;
+        if (!hidden || isWaiting) {
+          await runPoll();
+        }
         if (!cancelled) scheduleNext();
       }, jitterMs);
     };
     scheduleNext();
 
+    const onVisibilitySync = () => {
+      if (typeof document !== 'undefined' && !document.hidden && Date.now() - lastPollAt > 3000) {
+        void runPoll();
+      }
+    };
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', onVisibilitySync);
+    }
+
     return () => {
       cancelled = true;
       syncSupabasePulseRef.current = null;
       clearTimeout(timerId);
+      if (typeof document !== 'undefined') {
+        document.removeEventListener('visibilitychange', onVisibilitySync);
+      }
     };
   }, [mode, isDemo, updateRankWithFlash]);
 
-  // Instant <50ms Supabase Realtime broadcast listener for Start / Pause / Hold / Resume / Reset
+  const hasJoinedPlayer = Boolean(player);
+  const isMatchEnded = matchStatus === 'ended';
+
+  // Instant <50ms Supabase Realtime broadcast listener for active joined players only
+  // (conserves Supabase Free Tier's 200 concurrent Realtime socket budget for active contestants)
   useEffect(() => {
-    if (mode !== 'supabase' || isDemo) return;
+    if (mode !== 'supabase' || isDemo || !hasJoinedPlayer || isMatchEnded) return;
     const supabase = tryGetSupabase();
     if (!supabase) return;
     let cancelled = false;
@@ -323,9 +350,10 @@ export function useEclipseBackend() {
           !questionRef.current &&
           !pendingAdvanceTimerRef.current
         ) {
-          // Stagger 500 concurrent clients over ~1.2s to prevent start-button thundering-herd spikes
+          // Stagger concurrent clients across ~3.5s so Supabase Start never creates a connection stampede
           if (staggerTimer) clearTimeout(staggerTimer);
-          const staggerMs = 40 + Math.floor(Math.random() * 1200);
+          const staggerMs = 50 + Math.floor(Math.random() * 3500);
+          lastAutoReadyRef.current = Date.now() + staggerMs;
           staggerTimer = window.setTimeout(() => {
             if (cancelled || questionRef.current || pendingAdvanceTimerRef.current) return;
             lastAutoReadyRef.current = Date.now();
@@ -350,18 +378,7 @@ export function useEclipseBackend() {
       if (staggerTimer) clearTimeout(staggerTimer);
       supabase.removeChannel(signalChannel);
     };
-  }, [mode, isDemo, matchCode]);
-
-  // Fast 1.2s fallback sync while a joined player is waiting or paused
-  useEffect(() => {
-    if (mode !== 'supabase' || isDemo || !player) return;
-    if (matchStatus !== 'pending' && matchStatus !== 'paused') return;
-    syncSupabasePulseRef.current?.();
-    const id = window.setInterval(() => {
-      syncSupabasePulseRef.current?.();
-    }, 1200);
-    return () => clearInterval(id);
-  }, [mode, isDemo, player, matchStatus]);
+  }, [mode, isDemo, hasJoinedPlayer, isMatchEnded, matchCode]);
 
   // ── SOCKET.IO MODE ─────────────────────────────────────────────────────────
   useEffect(() => {
@@ -583,17 +600,15 @@ export function useEclipseBackend() {
       return 'error';
     }
 
-    // Check if the entered code is the Admin Control Code!
-    const isAdmin = await tryAdminCode(code);
-    if (isAdmin) {
-      setJoinLoading(false);
-      soundFX.playMatchJoined();
-      return 'admin';
-    }
-
     const trimmedName = name.trim();
     if (!trimmedName) {
+      // Only check Host Passcode directly when name is omitted, so 500 player joins never trigger host auth lockouts
+      const isAdmin = await tryAdminCode(code);
       setJoinLoading(false);
+      if (isAdmin) {
+        soundFX.playMatchJoined();
+        return 'admin';
+      }
       setJoinError('Enter your name to join the match.');
       return 'error';
     }
@@ -614,22 +629,32 @@ export function useEclipseBackend() {
           p_name: trimmedName,
           p_reenter: false,
         });
-        setJoinLoading(false);
-        if (error || !data?.ok) {
-          setJoinError(error?.message || data?.error || 'Invalid code or match unavailable.');
-          return 'error';
+        if (!error && data?.ok) {
+          setJoinLoading(false);
+          savePlayerMeta({ name: trimmedName, matchCode: data.matchCode || code });
+          setPlayer(data.player);
+          setQuestion(data.matchStatus === 'pending' ? null : (data.question ?? null));
+          if (data.config) setConfig(data.config);
+          if (data.matchStatus) setMatchStatus(data.matchStatus);
+          if (data.matchCode) setMatchCode(data.matchCode);
+          if (data.rank != null) updateRankWithFlash(data.rank);
+          setGameOverData(null);
+          setLastResult(null);
+          soundFX.playMatchJoined();
+          return 'player';
         }
-        savePlayerMeta({ name: trimmedName, matchCode: data.matchCode || code });
-        setPlayer(data.player);
-        setQuestion(data.matchStatus === 'pending' ? null : (data.question ?? null));
-        if (data.config) setConfig(data.config);
-        if (data.matchStatus) setMatchStatus(data.matchStatus);
-        if (data.matchCode) setMatchCode(data.matchCode);
-        if (data.rank != null) updateRankWithFlash(data.rank);
-        setGameOverData(null);
-        setLastResult(null);
-        soundFX.playMatchJoined();
-        return 'player';
+        // Fallback: if player join failed solely for invalid match code, allow Host passcode even with a name typed
+        if (!error && data?.error === 'Invalid Match Code.' && code.trim().length >= 4) {
+          const isAdmin = await tryAdminCode(code);
+          if (isAdmin) {
+            setJoinLoading(false);
+            soundFX.playMatchJoined();
+            return 'admin';
+          }
+        }
+        setJoinLoading(false);
+        setJoinError(error?.message || data?.error || 'Invalid code or match unavailable.');
+        return 'error';
       } catch (e) {
         setJoinLoading(false);
         setJoinError(e instanceof Error ? e.message : 'Supabase join failed.');
@@ -642,18 +667,29 @@ export function useEclipseBackend() {
       socket.timeout(6000).emit(
         SOCKET_EVENTS.JOIN,
         { sessionId, matchCode: code, name: trimmedName },
-        (err: Error | null, res: { ok: boolean; error?: string }) => {
-          setJoinLoading(false);
+        async (err: Error | null, res: { ok: boolean; error?: string }) => {
           if (err) {
+            setJoinLoading(false);
             setJoinError('Cannot reach server. Launch Solo Demo or start the backend server.');
             resolve('error');
             return;
           }
           if (!res?.ok) {
+            if (res?.error === 'Invalid Match Code.' && code.trim().length >= 4) {
+              const isAdmin = await tryAdminCode(code);
+              if (isAdmin) {
+                setJoinLoading(false);
+                soundFX.playMatchJoined();
+                resolve('admin');
+                return;
+              }
+            }
+            setJoinLoading(false);
             setJoinError(res?.error || 'Invalid code.');
             resolve('error');
             return;
           }
+          setJoinLoading(false);
           savePlayerMeta({ name: trimmedName, matchCode: code });
           setGameOverData(null);
           setLastResult(null);

@@ -1168,7 +1168,7 @@ export default function PlayScreen({
       )}
 
       {(matchStatus === 'paused' || (matchStatus === 'pending' && (hasEnteredPlayRef.current || Boolean(question)))) && (
-        <div className="fixed inset-0 z-50 bg-black/94 flex items-center justify-center p-6">
+        <div className="fixed inset-0 z-[90] bg-black/94 flex items-center justify-center p-6">
           <div className="eclipse-slab-box max-w-md w-full text-center border border-[#ff0033]/60">
             <span className="eclipse-slab-label">[ MASTER HALT ]</span>
             <h3 className="font-display text-3xl sm:text-4xl tracking-[0.18em] text-[#ff0033] uppercase pt-2 animate-glitch">

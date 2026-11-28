@@ -61,10 +61,12 @@ export default function ProjectorView({ onBack, globalTimeLeft = null }: Project
     if (mode === 'supabase') {
       const supabase = tryGetSupabase();
       if (!supabase) return;
+      let cancelled = false;
       const load = async () => {
+        if (typeof document !== 'undefined' && document.hidden) return;
         try {
           const { data } = await supabase.rpc('eclipse_get_standings', { p_match_code: matchCode });
-          if (data?.ok) {
+          if (!cancelled && data?.ok) {
             setPlayers(data.players || []);
             if (data.matchCode) setMatchCode(data.matchCode);
             if (data.status) setMatchStatus(data.status);
@@ -75,8 +77,16 @@ export default function ProjectorView({ onBack, globalTimeLeft = null }: Project
         }
       };
       load();
-      const t = setInterval(load, 3000);
-      return () => clearInterval(t);
+      const t = setInterval(load, 4500);
+      const onVis = () => {
+        if (typeof document !== 'undefined' && !document.hidden) void load();
+      };
+      if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVis);
+      return () => {
+        cancelled = true;
+        clearInterval(t);
+        if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVis);
+      };
     }
 
     ensureSocketConnected();
